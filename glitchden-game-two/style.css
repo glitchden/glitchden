@@ -47,3 +47,8 @@ footer{position:relative;z-index:2;display:flex;align-items:center;justify-conte
 .world-legends .scene-motif{width:44%;height:70%;left:28%;top:16%;aspect-ratio:auto;border-radius:48% 48% 3px 3px;border-bottom:0;background:linear-gradient(90deg,transparent 48%,#c6a3ff18 49% 51%,transparent 52%)}.world-legends .scene-motif:before{inset:10% -30% auto;height:18%;border-radius:50%;border-width:2px 0 0;transform:none}.world-legends .scene-motif:after{inset:28% 35% -4%;border-radius:45% 45% 0 0;border-bottom:0;transform:none;box-shadow:0 0 45px #c6a3ff22}
 @media(max-width:760px){.world-journey{grid-template-columns:1fr;gap:15px;margin-top:45px}.journey-scene{top:76px;height:34vh;min-height:230px;z-index:3}.journey-beat{min-height:42vh;padding:25px 0}.scene-motif{top:8%;height:65%}.scene-caption{font-size:8px;left:12px;right:12px;bottom:14px}.world-section{padding-top:75px;padding-bottom:80px}.game-art{height:155px}.game-card{min-height:335px}.game-copy p{font-size:14px}.world-description{font-size:14px}.journey-beat p{font-size:16px}.journey-beat small{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.journey-scene *{transform:none!important;transition:none!important}.journey-beat{opacity:1;transform:none}}
+
+/* Keep sticky scene attached to the viewport while clipping visual overflow. */
+.world-section{overflow:clip}
+.journey-beat{min-height:70vh}
+@media(max-width:760px){.journey-beat{min-height:52vh}}
