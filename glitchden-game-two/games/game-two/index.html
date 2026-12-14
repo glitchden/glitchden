@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080914"><title>Alien Run: Gem Raid — GlitchDen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080914;color:#f4f0ff;font-family:system-ui,sans-serif}
+header{width:min(100%,1000px);margin:auto;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #29283d}
+.brand{color:#f4f0ff;text-decoration:none;font:13px monospace;letter-spacing:.14em}.brand b{color:#b28cff;border:1px solid #b28cff;padding:6px 8px;margin-right:9px}.back{color:#aaa5bd;text-decoration:none;font-size:13px}.back:hover{color:#68e7e4}
+main{width:min(100% - 28px,920px);margin:auto;padding:25px 0 40px}.top{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:14px}.eyebrow{color:#68e7e4;font:10px monospace;letter-spacing:.15em;margin:0 0 7px}.top h1{font-size:clamp(23px,4vw,32px);margin:0;letter-spacing:-.04em}.hint{font-size:12px;color:#a19bb6;text-align:right;line-height:1.5}
+.shell{border:1px solid #39314f;border-radius:12px;overflow:hidden;background:#0e1020;box-shadow:0 12px 50px #0008}canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;image-rendering:pixelated;background:#080d20;touch-action:none}
+.hud{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 14px;border-top:1px solid #29283d;font:12px monospace;color:#c9c4dc}.hud strong{color:#68e7e4;font-weight:500}.actions{display:flex;gap:7px}.btn{border:1px solid #51436e;border-radius:8px;background:#19162b;color:#eee;padding:8px 11px;font-weight:600;cursor:pointer}.btn:hover{border-color:#b28cff}.touch{display:none;justify-content:center;gap:10px;padding:12px}.touch button{min-width:58px;height:45px;font-size:15px;touch-action:none}.note{text-align:center;color:#77758d;font-size:12px;line-height:1.6;margin:13px 0 0}
+@media(max-width:620px){.top{align-items:start;flex-direction:column}.hint{text-align:left}.touch{display:flex}.hud{font-size:10px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../"><b>G_</b> GLITCHDEN</a><a class="back" href="../../">← Back to games</a></header>
+<main>
+<div class="top"><div><p class="eyebrow">GAME 02 / PIXEL SPACE SHOOTER</p><h1>Alien Run: Gem Raid</h1></div><div class="hint">Blast the aliens. Grab the gems.<br>Keep pushing right!</div></div>
+<section class="shell">
+<canvas id="game" width="960" height="540" aria-label="Alien Run side scrolling shooter"></canvas>
+<div class="hud"><span>GEMS <strong id="gems">0</strong></span><span>ALIENS <strong id="kills">0</strong></span><span id="status">MISSION: MOVE RIGHT</span><div class="actions"><button class="btn" id="restart">↻ Restart</button></div></div>
+<div class="touch"><button class="btn" id="left">◀</button><button class="btn" id="jump">▲</button><button class="btn" id="fire">✦ FIRE</button><button class="btn" id="right">▶</button></div>
+</section>
+<p class="note">Move with <b>A / D</b> or <b>← / →</b> · Jump with <b>W / ↑ / Space</b> · Shoot with <b>J</b> or <b>X</b>.<br>On mobile, use the buttons. Collect glowing gems and reach the extraction beacon!</p>
+</main>
+<script>
+(()=>{
+const c=document.getElementById('game'),g=c.getContext('2d'),W=960,H=540;
+const ui={gems:document.getElementById('gems'),kills:document.getElementById('kills'),status:document.getElementById('status')};
+const key={left:false,right:false,fire:false};let jump=false,player,shots,aliens,gems,particles,cam,gemCount,kills,state,last=0,worldEnd=3900;
+const floor=438;
+function reset(){
+ player={x:90,y:floor-42,vx:0,vy:0,w:28,h:42,on:true,face:1,hurt:0};
+ shots=[];particles=[];cam=0;gemCount=0;kills=0;state='playing';last=0;
+ aliens=[{x:510,y:floor-38,hp:2,alive:true},{x:850,y:floor-38,hp:2,alive:true},{x:1220,y:floor-38,hp:2,alive:true},{x:1580,y:floor-38,hp:2,alive:true},{x:1980,y:floor-38,hp:2,alive:true},{x:2390,y:floor-38,hp:2,alive:true},{x:2790,y:floor-38,hp:2,alive:true},{x:3230,y:floor-38,hp:2,alive:true},{x:3550,y:floor-38,hp:2,alive:true}];
+ gems=Array.from({length:22},(_,i)=>({x:300+i*160,y:300+(i%3)*-42,got:false,phase:i}));
+ ui.gems.textContent='0';ui.kills.textContent='0';ui.status.textContent='MISSION: MOVE RIGHT';
+}
+function R(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
+function text(t,x,y,size,col,align='left'){g.fillStyle=col;g.font=`bold ${size}px monospace`;g.textAlign=align;g.fillText(t,x,y)}
+function starfield(){
+ for(let i=0;i<110;i++){let x=(i*149-cam*.22+3000)%3000;if(x<W)R(x,(i*79)%H,i%4===0?3:2,2,i%3===0?'#a98aff':'#7585ae')}
+ g.fillStyle='#1b1a39';g.beginPath();g.arc(730-cam*.08,150,100,0,7);g.fill();g.strokeStyle='#38315f';g.lineWidth=4;g.stroke();
+}
+function terrain(){
+ R(0,floor,W,H-floor,'#17152c');R(0,floor,W,5,'#7862a7');
+ for(let x=-(cam%64);x<W;x+=64){R(x,floor+15,30,4,'#302a4d');R(x+18,floor+42,18,3,'#25213e')}
+ // distant metal structures
+ for(let i=0;i<9;i++){let x=(i*430-cam*.55+4000)%4000;if(x<W){R(x,350,28,88,'#171b37');R(x+8,330,12,20,'#293454');R(x+5,370,4,4,'#68e7e4')}}
+}
+function astronaut(x,y){
+ g.save();g.translate(Math.round(x),Math.round(y));
+ // blaster
+ R(12,9,19,6,'#aeb5d0');R(27,11,8,3,'#68e7e4');
+ // backpack
+ R(-12,5,8,22,'#8d83b5');R(-10,9,4,9,'#68e7e4');
+ // suit legs and torso
+ R(-8,23,7,13,'#dcd9ed');R(3,23,7,13,'#dcd9ed');R(-10,4,22,24,'#f0edff');R(-13,9,5,13,'#aaa4c8');R(9,9,5,13,'#aaa4c8');
+ // helmet
+ R(-13,-13,26,22,'#f1edff');R(-9,-18,18,7,'#f1edff');R(-9,-9,18,12,'#253b5b');R(-6,-8,7,5,'#70e7ee');R(3,-3,4,4,'#b28cff');
+ R(-3,17,8,5,'#b28cff');g.restore();
+}
+function alien(a){
+ const x=a.x-cam,y=a.y;
+ g.save();g.translate(Math.round(x),Math.round(y));
+ // antenna and head
+ R(-3,-31,6,9,'#9a75c8');R(-8,-35,16,5,'#68e7e4');
+ R(-17,-24,34,24,'#6dce91');R(-22,-17,5,14,'#4c9f78');R(17,-17,5,14,'#4c9f78');
+ R(-10,-17,7,7,'#18233b');R(4,-17,7,7,'#18233b');R(-7,-15,3,3,'#ffdc7a');R(7,-15,3,3,'#ffdc7a');
+ R(-12,0,8,10,'#a1e5a9');R(4,0,8,10,'#a1e5a9');
+ if(a.hp===1){R(-5,-5,10,3,'#ff9a9a')}
+ g.restore();
+}
+function gem(d){
+ const x=d.x-cam,y=d.y+Math.sin(performance.now()/240+d.phase)*5;
+ g.save();g.translate(x,y);g.shadowColor='#68e7e4';g.shadowBlur=15;
+ g.fillStyle='#68e7e4';g.beginPath();g.moveTo(0,-13);g.lineTo(10,-3);g.lineTo(6,11);g.lineTo(-6,11);g.lineTo(-10,-3);g.closePath();g.fill();
+ g.shadowBlur=0;R(-2,-6,4,12,'#d9ffff');g.restore();
+}
+function draw(){
+ g.clearRect(0,0,W,H);let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#0a1025');bg.addColorStop(1,'#12132b');g.fillStyle=bg;g.fillRect(0,0,W,H);
+ starfield();terrain();
+ // exit beacon
+ let ex=worldEnd-cam; if(ex<W+80){g.shadowColor='#b28cff';g.shadowBlur=25;R(ex,floor-85,8,85,'#b28cff');g.shadowBlur=0;text('EXIT',ex+4,floor-100,14,'#d8c6ff','center');}
+ gems.forEach(d=>{if(!d.got&&d.x-cam>-20&&d.x-cam<W+20)gem(d)});
+ aliens.forEach(a=>{if(a.alive&&a.x-cam>-40&&a.x-cam<W+40)alien(a)});
+ shots.forEach(s=>{g.shadowColor='#ff8bcb';g.shadowBlur=12;R(s.x-cam,s.y,20,4,'#ff9bda');g.shadowBlur=0});
+ astronaut(player.x-cam,player.y);
+ if(state!=='playing'){g.fillStyle='#080914d9';g.fillRect(0,0,W,H);text(state==='won'?'EXTRACTION COMPLETE!':'ASTRONAUT DOWN',W/2,H/2-8,34,state==='won'?'#68e7e4':'#ff9b9b','center');text(state==='won'?`GEMS LOOTED: ${gemCount}`:'Press Restart to redeploy',W/2,H/2+34,18,'#eeeaff','center')}
+}
+function burst(x,y,col,n=7){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:24,col})}
+function update(dt){
+ if(state!=='playing')return;
+ const oldY=player.y; if(key.left){player.vx-=.55*dt;player.face=-1}if(key.right){player.vx+=.55*dt;player.face=1}
+ if(!key.left&&!key.right)player.vx*=Math.pow(.82,dt);
+ player.vx=Math.max(-4.5,Math.min(5.2,player.vx));
+ if(jump&&player.on){player.vy=-12.5;player.on=false}jump=false;
+ player.vy=Math.min(13,player.vy+.58*dt);player.x+=player.vx*dt;player.y+=player.vy*dt;
+ if(player.y+player.h>=floor){player.y=floor-player.h;player.vy=0;player.on=true}
+ player.x=Math.max(15,Math.min(worldEnd+70,player.x));
+ if(key.fire&&(!shots.length||performance.now()-shots[shots.length-1].born>210)){shots.push({x:player.x+player.face*18,y:player.y+14,vx:player.face*10,born:performance.now()})}
+ shots.forEach(s=>s.x+=s.vx*dt);shots=shots.filter(s=>s.x>cam-30&&s.x<cam+W+50);
+ aliens.forEach(a=>{if(!a.alive)return;
+  if(Math.abs(player.x-a.x)<27&&Math.abs(player.y-a.y)<38&&player.hurt<=0){player.hurt=60;player.vy=-7;player.vx=-player.face*4;burst(player.x,player.y,'#ff9b9b',10)}
+  shots.forEach(s=>{if(a.alive&&Math.abs(s.x-a.x)<24&&Math.abs(s.y-(a.y-15))<25){a.hp--;s.x=-999;if(a.hp<=0){a.alive=false;kills++;burst(a.x,a.y,'#8ce6a5',12);}}});
+ });
+ shots=shots.filter(s=>s.x>-100);
+ gems.forEach(d=>{if(!d.got&&Math.abs(player.x-d.x)<25&&Math.abs(player.y+15-d.y)<28){d.got=true;gemCount++;burst(d.x,d.y,'#68e7e4',8)}});
+ particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt});particles=particles.filter(p=>p.life>0);
+ particles.forEach(p=>{R(p.x-cam,p.y,4,4,p.col)});
+ if(player.hurt>0)player.hurt-=dt;
+ cam=Math.max(0,Math.min(worldEnd-W+180,player.x-250));
+ if(player.y>H+30){state='dead';ui.status.textContent='MISSION FAILED'}
+ if(player.x>=worldEnd){state='won';ui.status.textContent='EXTRACTION READY'}
+ ui.gems.textContent=gemCount;ui.kills.textContent=kills;
+}
+function loop(t){if(!last)last=t;let dt=Math.min(2,(t-last)/16.67);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function onKey(e,down){if(['ArrowLeft','ArrowRight','ArrowUp',' ','Space','a','A','d','D','w','W','j','J','x','X'].includes(e.key))e.preventDefault();
+ if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')key.left=down;
+ if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')key.right=down;
+ if(e.key==='j'||e.key==='J'||e.key==='x'||e.key==='X')key.fire=down;
+ if(down&&(e.key==='ArrowUp'||e.key==='w'||e.key==='W'||e.key===' '||e.key==='Space'))jump=true;
+}
+window.addEventListener('keydown',e=>onKey(e,true));window.addEventListener('keyup',e=>onKey(e,false));window.addEventListener('blur',()=>{key.left=key.right=key.fire=false});
+function hold(id,prop){let b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(prop==='jump')jump=true;else key[prop]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(prop!=='jump')key[prop]=false}))}
+hold('left','left');hold('right','right');hold('fire','fire');hold('jump','jump');
+document.getElementById('restart').onclick=reset;reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>

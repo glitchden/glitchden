@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080914">
+<title>Asteroid Hop — GlitchDen</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#080914;color:#f5f1ff;font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
+header{width:min(100%,960px);padding:20px 22px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #29283d}
+.brand{color:#f5f1ff;text-decoration:none;font:13px monospace;letter-spacing:.14em}.brand b{color:#b28cff;border:1px solid #b28cff;padding:6px 8px;margin-right:9px}.back{color:#9e9bb3;text-decoration:none;font-size:13px}.back:hover{color:#68e7e4}
+main{width:min(100% - 28px,900px);padding:26px 0 40px}.heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}.eyebrow{color:#68e7e4;font:10px monospace;letter-spacing:.15em;margin:0 0 7px}.heading h1{font-size:clamp(23px,4vw,32px);margin:0;letter-spacing:-.04em}.hint{color:#9d9ab1;font-size:12px;text-align:right;line-height:1.5}
+.game-shell{border:1px solid #39314f;border-radius:12px;overflow:hidden;background:#0e1020;box-shadow:0 12px 50px #0008}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;background:#090d20;touch-action:none}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 15px;border-top:1px solid #29283d;color:#c9c4dc;font:12px monospace}.hud strong{color:#68e7e4;font-weight:500}.controls{display:flex;gap:8px;align-items:center}.control{border:1px solid #51436e;border-radius:8px;background:#19162b;color:#eee;padding:8px 12px;font-weight:600;cursor:pointer}.control:hover{border-color:#b28cff;background:#26203c}.mobile-controls{display:none;justify-content:center;gap:14px;padding:12px}.mobile-controls button{width:68px;height:48px;font-size:18px;touch-action:none}
+.note{color:#77758d;font-size:12px;text-align:center;margin:14px 0 0;line-height:1.6}
+@media(max-width:600px){.heading{align-items:start;flex-direction:column}.hint{text-align:left}.mobile-controls{display:flex}.hud{font-size:10px}.control{padding:7px 9px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="../../"><b>G_</b> GLITCHDEN</a><a class="back" href="../../">← Back to games</a></header>
+<main>
+ <div class="heading"><div><p class="eyebrow">GAME 01 / SPACE PLATFORMER</p><h1>Asteroid Hop</h1></div><div class="hint">Reach your ship to get home.<br>Don't fall into the void!</div></div>
+ <section class="game-shell">
+  <canvas id="game" width="960" height="540" aria-label="Asteroid Hop platform game"></canvas>
+  <div class="hud"><span>HOPS <strong id="score">0</strong></span><span id="message">READY?</span><div class="controls"><button class="control" id="restart">↻ Restart</button></div></div>
+  <div class="mobile-controls"><button class="control" id="left" aria-label="Move left">◀</button><button class="control" id="jump" aria-label="Jump">▲ JUMP</button><button class="control" id="right" aria-label="Move right">▶</button></div>
+ </section>
+ <p class="note">Move with <b>A / D</b> or <b>← / →</b>. Jump with <b>Space</b> or <b>↑</b>.<br>On mobile, use the buttons. Land on the asteroids and make it to the glowing ship!</p>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+const W=960,H=540,scoreEl=document.getElementById('score'),msg=document.getElementById('message');
+const keys={left:false,right:false};let jumpQueued=false,player,platforms,stars,cam=0,score=0,state='playing',last=0;
+const ship={x:2520,y:300};
+function reset(){
+ player={x:90,y:350,vx:0,vy:0,w:28,h:38,on:false,inv:0};
+ platforms=[
+  {x:35,y:445,w:175,r:45},{x:285,y:405,w:125,r:36},{x:485,y:350,w:135,r:43},
+  {x:710,y:390,w:125,r:38},{x:920,y:320,w:145,r:44},{x:1160,y:365,w:125,r:37},
+  {x:1370,y:300,w:145,r:46},{x:1600,y:350,w:130,r:39},{x:1810,y:280,w:150,r:45},
+  {x:2040,y:335,w:135,r:39},{x:2260,y:390,w:150,r:45},{x:2480,y:405,w:180,r:48}
+ ];
+ stars=Array.from({length:100},(_,i)=>({x:(i*137)%2900,y:(i*83)%490,s:i%3===0?3:2}));
+ cam=0;score=0;state='playing';scoreEl.textContent='0';msg.textContent='REACH THE SHIP';last=0;
+}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function drawAsteroid(p){
+ const x=p.x-cam,y=p.y;
+ ctx.save();ctx.translate(x,y);
+ ctx.fillStyle='#5d5876';ctx.strokeStyle='#aaa0c6';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-p.w/2+8,-8);ctx.lineTo(-p.w/2+18,-p.r*.55);ctx.lineTo(-p.w*.2,-p.r);ctx.lineTo(p.w*.25,-p.r*.83);ctx.lineTo(p.w/2-5,-p.r*.38);ctx.lineTo(p.w/2,-4);ctx.lineTo(p.w*.3,9);ctx.lineTo(-p.w*.3,12);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#39354e';ctx.fillRect(-p.w*.23,-p.r*.52,13,8);ctx.fillRect(p.w*.18,-p.r*.28,9,7);ctx.fillRect(-p.w*.02,-8,18,6);
+ ctx.restore();
+}
+function drawAstronaut(){
+ const x=player.x-cam,y=player.y;
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));
+ // backpack and tiny legs
+ rect(-13,13,8,16,'#8e83b5');rect(-9,26,7,7,'#d8d2ec');rect(3,26,7,7,'#d8d2ec');
+ // suit body
+ rect(-10,0,20,25,'#e7e5f2');rect(-13,5,5,14,'#b6b0d0');rect(8,5,5,14,'#b6b0d0');
+ // helmet
+ rect(-13,-13,26,23,'#eeeaff');rect(-9,-18,18,7,'#eeeaff');
+ rect(-9,-9,18,12,'#243b59');rect(-7,-8,7,5,'#75e6eb');rect(2,-3,5,4,'#a98aff');
+ // suit details
+ rect(-4,16,8,5,'#b28cff');rect(-3,16,3,3,'#68e7e4');
+ ctx.restore();
+}
+function drawShip(){
+ const x=ship.x-cam,y=ship.y;
+ ctx.save();ctx.translate(x,y);
+ ctx.shadowColor='#68e7e4';ctx.shadowBlur=25;
+ ctx.fillStyle='#d8faff';ctx.strokeStyle='#68e7e4';ctx.lineWidth=3;
+ ctx.beginPath();ctx.moveTo(-45,8);ctx.lineTo(-22,-13);ctx.lineTo(28,-13);ctx.lineTo(52,8);ctx.lineTo(26,17);ctx.lineTo(-30,17);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.shadowBlur=0;ctx.fillStyle='#7c5db5';ctx.fillRect(-13,-9,23,12);ctx.fillStyle='#68e7e4';ctx.fillRect(-7,-7,11,8);
+ ctx.fillStyle='#ffbd76';ctx.fillRect(-31,18,10,12);ctx.fillRect(21,18,10,12);
+ ctx.restore();
+}
+function draw(){
+ ctx.clearRect(0,0,W,H);
+ const grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#0b1026');grad.addColorStop(1,'#111329');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ // distant planet
+ ctx.fillStyle='#241d43';ctx.beginPath();ctx.arc(760-cam*.12,145,86,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#57417d';ctx.lineWidth=4;ctx.stroke();
+ for(const s of stars){let x=(s.x-cam*.28+2900)%2900;if(x<W){rect(x,s.y,s.s,s.s,s.s===3?'#b9a1ff':'#7286b8')}}
+ // subtle horizon haze
+ for(const p of platforms)if(p.x-cam>-100&&p.x-cam<W+100)drawAsteroid(p);
+ if(ship.x-cam<W+100)drawShip();
+ drawAstronaut();
+ if(state==='won'||state==='dead'){
+  ctx.fillStyle='#080914cc';ctx.fillRect(0,0,W,H);
+  ctx.textAlign='center';ctx.fillStyle=state==='won'?'#68e7e4':'#ff9b9b';ctx.font='bold 42px monospace';
+  ctx.fillText(state==='won'?'MISSION COMPLETE!':'LOST IN SPACE',W/2,H/2-12);
+  ctx.fillStyle='#eee';ctx.font='18px monospace';ctx.fillText(state==='won'?'You made it home, astronaut.':'Press Restart to try again.',W/2,H/2+30);
+ }
+}
+function update(dt){
+ if(state!=='playing')return;
+ const accel=.62, max=5.2;
+ if(keys.left)player.vx-=accel*dt;if(keys.right)player.vx+=accel*dt;
+ if(!keys.left&&!keys.right)player.vx*=Math.pow(.82,dt);
+ player.vx=Math.max(-max,Math.min(max,player.vx));
+ if(jumpQueued&&player.on){player.vy=-12.5;player.on=false}
+ jumpQueued=false;
+ const oldBottom=player.y+player.h/2;
+ player.vy+=.55*dt;player.vy=Math.min(player.vy,14);
+ player.x+=player.vx*dt;player.y+=player.vy*dt;player.on=false;
+ for(const p of platforms){
+  const left=p.x-p.w/2,right=p.x+p.w/2,feet=player.y+player.h/2;
+  if(player.vy>=0&&oldBottom<=p.y-p.r*.55+8&&feet>=p.y-p.r*.55&&player.x+player.w/2>left&&player.x-player.w/2<right){
+   player.y=p.y-p.r*.55-player.h/2;player.vy=0;player.on=true;
+  }
+ }
+ if(player.x<12){player.x=12;player.vx=0}
+ if(player.x>ship.x+65&&state==='playing')player.x=ship.x+65;
+ if(player.y>H+100){state='dead';msg.textContent='MISSION FAILED'}
+ if(player.x>ship.x-30&&player.x<ship.x+60&&player.y>ship.y-70&&player.y<ship.y+65){state='won';msg.textContent='HOME SAFE!'}
+ score=Math.max(score,Math.floor(player.x/10));scoreEl.textContent=String(Math.floor(player.x/10));
+ cam=Math.max(0,Math.min( ship.x-W+150,player.x-250));
+}
+function loop(t){if(!last)last=t;const dt=Math.min(2,(t-last)/16.67);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function key(e,down){
+ if(['ArrowLeft','ArrowRight','ArrowUp',' ','Space','a','A','d','D','w','W'].includes(e.key))e.preventDefault();
+ if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.left=down;
+ if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keys.right=down;
+ if(down&&(e.key==='ArrowUp'||e.key==='w'||e.key==='W'||e.key===' '||e.key==='Space'))jumpQueued=true;
+}
+window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));window.addEventListener('blur',()=>{keys.left=keys.right=false});
+document.getElementById('restart').addEventListener('click',reset);
+function hold(id,which){const b=document.getElementById(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(which==='jump')jumpQueued=true;else keys[which]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(which!=='jump')keys[which]=false}))}
+hold('left','left');hold('right','right');hold('jump','jump');
+reset();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
