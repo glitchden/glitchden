@@ -21,7 +21,7 @@ const levels=[
 {name:'The Void Engine',region:'DARK FRONTIER',kind:'boss',time:0,vertical:true,seed:12,goal:2700,diff:5,boss:true}
 ];
 const names=['The Forgotten Belt','Crumble Run','Tiny Orbit','Split Decision','Scrap Titan','Crystal Caverns','Shattered Clockwork','Meteor Sprint','Prism Warden','Iron Graveyard','Dark Frontier','Void Engine'];
-const nodePos=[[125,150],[285,105],[435,175],[285,295],[590,130],[730,225],[585,330],[815,365],[850,105],[440,435],[150,420],[745,465]];
+const nodePos=[[125,150],[285,105],[435,175],[285,295],[590,130],[730,225],[585,330],[815,365],[850,105],[440,400],[150,390],[745,390]];
 const routeEdges=[[0,1],[1,2],[2,3],[2,4],[3,5],[4,5],[4,6],[5,7],[5,8],[6,7],[7,9],[8,9],[9,10],[9,11],[10,11]];
 function nodeOpen(i){return i===0||i<save.unlocked||routeEdges.some(([a,b])=>(a===i&&save.completed.includes(b))||(b===i&&save.completed.includes(a)));}
 const defaults={unlocked:1,completed:[],best:{},score:0,dust:0,crystals:0,up:{jump:0,double:0,shield:0,treasure:0,lives:0,jet:0},suits:[],suit:0,ach:[],secret:[]};
