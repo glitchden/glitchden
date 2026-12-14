@@ -18,3 +18,27 @@ function drawWild(ctx,w,h,p,t,seed){ctx.fillStyle='#061d25';ctx.fillRect(0,0,w,h
 function drawLegends(ctx,w,h,p,t,seed){ctx.fillStyle='#100c1c';ctx.fillRect(0,0,w,h);let moon=ctx.createRadialGradient(w*.72,h*.25,2,w*.72,h*.25,h*.22);moon.addColorStop(0,'#fff4e9');moon.addColorStop(.35,'#d9c0e9');moon.addColorStop(1,'rgba(157,120,191,0)');ctx.fillStyle=moon;ctx.fillRect(0,0,w,h);ctx.fillStyle='#090810';for(let i=0;i<7;i++){let x=i*w/7,bh=h*(.22+(i*31%30)/100);ctx.fillRect(x,h*.62-bh,w/10,bh)}ctx.strokeStyle='rgba(190,158,232,.5)';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*.28,h*.8);ctx.lineTo(w*.28,h*.34);ctx.quadraticCurveTo(w*.5,h*.22,w*.72,h*.34);ctx.lineTo(w*.72,h*.8);ctx.stroke();ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(w*.22,h*.35);ctx.lineTo(w*.78,h*.35);ctx.stroke();for(const s of seed.slice(0,42)){let x=(s.x*w+Math.sin(t+s.phase)*20)%w,y=(s.y*h+t*s.speed*12+p*20)%h;ctx.fillStyle='rgba(239,164,202,.55)';ctx.beginPath();ctx.ellipse(x,y,3,1.5,t+s.phase,0,7);ctx.fill()}let mist=ctx.createLinearGradient(0,h*.55,0,h);mist.addColorStop(0,'rgba(179,153,207,0)');mist.addColorStop(1,'rgba(179,153,207,.18)');ctx.fillStyle=mist;ctx.fillRect(0,h*.5,w,h*.5)}
 function render(){const now=performance.now()/1000;for(const scene of scenes){const r=scene.canvas.getBoundingClientRect();if(r.width<1||r.height<1||r.bottom<0||r.top>innerHeight)continue;if(scene.w!==r.width||scene.h!==r.height)fit(scene);const s=scene.ctx,w=scene.w,h=scene.h,p=clamp(parseFloat(scene.canvas.parentElement.style.getPropertyValue('--world-progress'))||parseFloat(getComputedStyle(scene.canvas.parentElement).getPropertyValue('--world-progress'))||0,0,1);s.clearRect(0,0,w,h);if(scene.kind==='cosmic')drawCosmic(s,w,h,p,now,scene.seed);else if(scene.kind==='hell')drawHell(s,w,h,p,now,scene.seed);else if(scene.kind==='neon')drawNeon(s,w,h,p,now,scene.seed);else if(scene.kind==='wild')drawWild(s,w,h,p,now,scene.seed);else drawLegends(s,w,h,p,now,scene.seed)}if(!reduced)requestAnimationFrame(render)}
 if(reduced){for(const sc of scenes){fit(sc);const p=0,ctx=sc.ctx;if(sc.kind==='cosmic')drawCosmic(ctx,sc.w,sc.h,p,0,sc.seed);else if(sc.kind==='hell')drawHell(ctx,sc.w,sc.h,p,0,sc.seed);else if(sc.kind==='neon')drawNeon(ctx,sc.w,sc.h,p,0,sc.seed);else if(sc.kind==='wild')drawWild(ctx,sc.w,sc.h,p,0,sc.seed);else drawLegends(ctx,sc.w,sc.h,p,0,sc.seed)}}else requestAnimationFrame(render);
+
+
+// World selector tiles are portals to a section, not shortcuts into a game.
+document.querySelectorAll('.world-tile[data-highlight-game]').forEach(tile=>{
+  tile.addEventListener('click',event=>{
+    event.preventDefault();
+    const section=document.querySelector(tile.getAttribute('href'));
+    const targetPath=tile.dataset.highlightGame;
+    if(!section)return;
+    const card=[...section.querySelectorAll('.game-card')].find(item=>{
+      const link=item.getAttribute('href')||'';
+      return link.replace(/^\.\//,'').replace(/\/$/,'')===targetPath.replace(/\/$/,'');
+    });
+    document.querySelectorAll('.game-card.is-highlighted').forEach(item=>item.classList.remove('is-highlighted'));
+    section.scrollIntoView({behavior:reduced?'auto':'smooth',block:'start'});
+    if(card){
+      card.classList.add('is-highlighted');
+      card.setAttribute('tabindex','-1');
+      window.setTimeout(()=>{card.focus({preventScroll:true});},reduced?0:500);
+      window.setTimeout(()=>card.classList.remove('is-highlighted'),6500);
+    }
+    history.replaceState(null,'',tile.getAttribute('href'));
+  });
+});
