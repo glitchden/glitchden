@@ -96,3 +96,41 @@ footer{position:relative;z-index:2;display:flex;align-items:center;justify-conte
 @media(max-width:1100px){.selector-frame{grid-template-columns:repeat(5,minmax(205px,1fr));overflow-x:auto;scroll-snap-type:x mandatory}.world-tile{scroll-snap-align:start}.world-tile:not(:last-child):after{right:0}.world-section{min-height:145vh}.world-inner{top:100px}}
 @media(max-width:760px){.world-selector{width:calc(100% - 36px);padding:55px 0 65px}.selector-head{align-items:start;flex-direction:column}.selector-frame{grid-template-columns:repeat(5,minmax(230px,78vw));overflow-x:auto}.tile-preview{height:130px}.selector-footer{font-size:7px;gap:10px}.world-section{min-height:0;padding:65px 18px 85px}.world-canvas{opacity:.58}.world-inner{position:relative;top:auto}.world-heading{display:block}.world-heading h2{font-size:40px}.game-grid{grid-template-columns:1fr;gap:14px}.game-card{min-height:0}.game-art{height:175px}.game-copy{padding:19px}.game-copy p{font-size:14px}.world-section:before{background:linear-gradient(180deg,color-mix(in srgb,var(--section-bg) 30%,transparent),color-mix(in srgb,var(--section-bg) 60%,transparent))}}
 @media(prefers-reduced-motion:reduce){.preview-orbit,.preview-spark,.preview-scan{animation:none!important}.world-tile,.game-card{transition:none!important}}
+
+
+/* WORLD PORTAL NAVIGATION + FULL-BLEED CINEMATIC ENVIRONMENTS */
+.world-section{min-height:155vh;position:relative;isolation:isolate;overflow:clip;background:var(--section-bg,#080711);scroll-margin-top:78px}
+.world-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:1;mix-blend-mode:screen;filter:saturate(1.2) contrast(1.08);pointer-events:none}
+.world-section:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(5,5,12,.72),rgba(5,5,12,.25) 48%,rgba(5,5,12,.55)),linear-gradient(180deg,rgba(5,5,12,.22),transparent 28%,rgba(5,5,12,.62))}
+.world-section:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.4;background:radial-gradient(ellipse at 70% 38%,transparent 10%,rgba(3,3,9,.45) 85%)}
+.world-inner{position:sticky;top:90px;z-index:2;max-width:1280px;margin:0 auto}
+.world-heading{display:flex;justify-content:space-between;align-items:end;gap:36px;margin-bottom:34px}
+.world-heading h2{font-size:clamp(42px,5vw,68px);text-shadow:0 8px 35px #000a}
+.world-description{font-size:16px;line-height:1.7;color:#d0ccda;text-shadow:0 2px 15px #000}
+.game-grid{position:relative;z-index:3}
+.game-card{position:relative;isolation:isolate;transition:transform .3s,border-color .3s,box-shadow .3s}
+.game-card.is-highlighted{transform:translateY(-8px) scale(1.025);border-color:var(--section-accent);box-shadow:0 0 0 2px var(--section-accent),0 0 50px color-mix(in srgb,var(--section-accent) 55%,transparent),0 28px 80px #000b;z-index:5}
+.game-card.is-highlighted:after{content:"SELECTED FROM WORLDS";position:absolute;right:14px;top:14px;padding:8px 10px;background:var(--section-accent);color:#071016;border-radius:2px;font:9px 'DM Mono',monospace;letter-spacing:.12em;box-shadow:0 4px 18px #0008}
+.world-tile{cursor:pointer}
+.world-tile:focus-visible{outline:2px solid var(--tile-accent);outline-offset:4px}
+.tile-preview{isolation:isolate}
+.tile-preview:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:linear-gradient(180deg,transparent 55%,rgba(4,4,10,.4))}
+.tile-copy p{font-size:13px;line-height:1.65}
+.tile-genre{font-size:10px}
+.tile-top{font-size:10px}
+.tile-game small{font-size:9px}
+.tile-game b{font-size:12px}
+.tile-game i{font-size:9px}
+.selector-footer{font-size:9px}
+.world-cosmic{--section-bg:#061323}
+.world-hell{--section-bg:#1b080c}
+.world-neon{--section-bg:#071426}
+.world-wild{--section-bg:#062326}
+.world-legends{--section-bg:#120d20}
+.world-cosmic .world-canvas{mix-blend-mode:screen}
+.world-hell .world-canvas{mix-blend-mode:screen;filter:saturate(1.45) contrast(1.12)}
+.world-neon .world-canvas{mix-blend-mode:screen;filter:saturate(1.65) contrast(1.12)}
+.world-wild .world-canvas{mix-blend-mode:normal;filter:saturate(1.2) contrast(1.12)}
+.world-legends .world-canvas{mix-blend-mode:screen;filter:saturate(.85) contrast(1.2)}
+@media(max-width:760px){.world-section{min-height:0;padding-top:70px;padding-bottom:85px}.world-inner{position:relative;top:auto}.world-heading{display:block}.world-description{margin-top:14px}.game-card.is-highlighted{transform:none}.game-card.is-highlighted:after{font-size:8px}}
+@media(prefers-reduced-motion:reduce){.game-card.is-highlighted{transform:none}}
