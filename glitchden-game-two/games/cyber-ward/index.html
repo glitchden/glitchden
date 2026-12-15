@@ -1,45 +1,44 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081d1b"><title>CYBER WARD — GlitchDen</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#081d1b,#070711 75%);color:#f8f4ff;font:15px system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}header{width:min(100%,1000px);display:flex;justify-content:space-between;align-items:center;margin:5px 0 18px;font:11px monospace;letter-spacing:.14em;color:#aaa2c4}a{color:#69f5a5;text-decoration:none}h1{font-size:clamp(24px,5vw,44px);letter-spacing:-.06em;margin:5px 0}.sub{color:#aaa2c4;margin:0 0 18px;font-size:13px}.shell{width:min(100%,1000px);border:1px solid #69f5a566;border-radius:12px;overflow:hidden;background:#090914;box-shadow:0 0 50px #69f5a518}.hud{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#ffffff08;border-bottom:1px solid #ffffff18;font:11px monospace;letter-spacing:.08em}.hud b{color:#69f5a5}canvas{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated;background:#081d1b;touch-action:none}.bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 16px;border-top:1px solid #ffffff18;color:#aaa2c4;font-size:12px}.actions{display:flex;gap:8px}button{background:#69f5a520;color:#fff;border:1px solid #69f5a599;padding:10px 15px;border-radius:6px;font-weight:700;cursor:pointer}button:hover{background:#69f5a544}.help{width:min(100%,1000px);color:#89839f;font-size:12px;line-height:1.7;padding:14px 2px}@media(max-width:650px){body{padding:12px}.help{font-size:11px}}</style><style id="glitchden-modern-skin">
-:root{color-scheme:dark;--game-accent:#69f5a5}
-body{padding:clamp(14px,3vw,34px)!important;background:radial-gradient(ellipse at 50% -12%,color-mix(in srgb,#69f5a5 13%,transparent),transparent 54%),radial-gradient(ellipse at 100% 80%,rgba(42,187,198,.08),transparent 45%),#070810!important;color:#f7f6ff!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif!important}
-header{width:min(100%,1280px)!important;margin:0 auto 28px!important;padding:13px 18px!important;border:1px solid #ffffff1b!important;border-radius:7px;background:#11121dcc!important;backdrop-filter:blur(16px);font-size:10px!important}
-header a{color:#69f5a5!important}h1{font-size:clamp(38px,5.5vw,66px)!important;letter-spacing:-.075em!important;line-height:.95!important;margin:8px 0 10px!important}
-.sub{font-size:clamp(14px,1.5vw,17px)!important;line-height:1.75!important;color:#c1bfd0!important;max-width:750px!important;margin:0 0 22px!important}
-.shell{width:min(100%,1280px)!important;border:1px solid color-mix(in srgb,#69f5a5 35%,#ffffff24)!important;border-radius:9px!important;overflow:hidden;background:#080b15!important;box-shadow:0 28px 100px #000b!important;position:relative}
-canvas{display:block;width:100%!important;height:auto!important;aspect-ratio:16/9!important;image-rendering:auto!important;filter:saturate(1.17) contrast(1.06);touch-action:none}
-.hud{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:15px 18px!important;background:linear-gradient(90deg,#121524f5,#0c101bf5)!important;border:0!important;border-bottom:1px solid #ffffff18!important;font:10px 'DM Mono',ui-monospace,monospace!important;letter-spacing:.08em!important;color:#c9c6d8!important}
-.hud b{color:#69f5a5!important}.bar{background:#101321!important;padding:14px 18px!important;border-top:1px solid #ffffff18!important;font-size:13px!important}
-button{border:1px solid color-mix(in srgb,#69f5a5 60%,transparent)!important;background:linear-gradient(135deg,color-mix(in srgb,#69f5a5 17%,#111321),#151525)!important;color:#fff!important;border-radius:5px!important;padding:11px 16px!important;font-weight:700!important;transition:transform .2s,box-shadow .2s}
-button:hover{transform:translateY(-2px);box-shadow:0 8px 25px color-mix(in srgb,#69f5a5 18%,transparent)}
-.help{width:min(100%,1280px)!important;color:#aaa7bb!important;font-size:13px!important;line-height:1.85!important;padding:19px 4px!important}
-.game-brief{display:grid;grid-template-columns:1fr minmax(220px,.65fr);gap:18px;align-items:center;padding:20px 22px;margin:0 0 20px;border:1px solid #ffffff1a;border-radius:7px;background:linear-gradient(115deg,#141624ed,#0c1019ed)}
-.brief-kicker{font:9px 'DM Mono',monospace;letter-spacing:.16em;color:#69f5a5;margin-bottom:8px}.game-brief p{margin:0;color:#c0bdce;font-size:13px;line-height:1.75}
-.brief-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}.brief-tags span{font:8px 'DM Mono',monospace;letter-spacing:.1em;color:#c4c0d3;border:1px solid #ffffff20;padding:8px 9px;background:#ffffff06}
-@media(max-width:700px){body{padding:12px!important}.game-brief{grid-template-columns:1fr;padding:16px}.brief-tags{justify-content:flex-start}.hud{font-size:9px!important;gap:9px}.help{font-size:12px!important}}
-</style></head><body><header><a href="../../">← GLITCHDEN ARCADE</a><span>GRID ZERO / ARCADE BUILD</span></header><h1>CYBER WARD</h1><p class="sub">Hold the data-core against rogue machines. Place turrets, earn credits and stop every breach.</p><section class="game-brief"><div><div class="brief-kicker">GLITCHDEN ORIGINAL / TOWER DEFENCE</div><p>Build a defensive line around the data-core. Deploy turrets, manage your resources and stop rogue machines from breaching the grid.</p></div><div class="brief-tags"><span>KEYBOARD + TOUCH</span><span>LIVE RUN HUD</span><span>INSTANT RESTART</span></div></section><div class="shell"><div class="hud"><span>MISSION: <b>DEFEND THE CORE</b></span><span>SCORE <b id="score">0</b></span><span>HEALTH <b id="health">100</b></span><span>LEVEL <b id="level">1</b></span></div><canvas id="game" width="960" height="540" aria-label="CYBER WARD playable game"></canvas><div class="bar"><span id="status">Press START to begin your run.</span><div class="actions"><button id="restart">↻ RESTART</button><button id="start">▶ START</button></div></div></div><div class="help"><b>CONTROLS</b> — WASD / arrow keys to move · SPACE / click to attack or use your action · P to pause. Drag or tap the playfield on touchscreens. Collect glowing drops to recover health and boost your score.</div><script>
-const CFG={"slug":"cyber-ward","title":"CYBER WARD","genre":"TOWER DEFENCE","desc":"Hold the data-core against rogue machines. Place turrets, earn credits and stop every breach.","mode":"defense","tag":"GRID ZERO","c":"#69f5a5","bg":"#081d1b","enemy":"Bot","goal":"DEFEND THE CORE"},c=document.getElementById('game'),x=c.getContext('2d'),S=document.getElementById('score'),H=document.getElementById('health'),L=document.getElementById('level'),T=document.getElementById('status');let keys={},p={x:480,y:400,hp:100},foes=[],loot=[],turrets=[],score=0,level=1,tick=0,running=false,paused=false,won=false,attack=0,room=0,pearls=0,credits=100;
-const R=(a,b)=>a+Math.random()*(b-a),D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
-function hud(){S.textContent=score;H.textContent=Math.ceil(p.hp);L.textContent=level}
-function spawn(){for(let i=0;i<Math.min(4+level,15);i++){let a=R(0,Math.PI*2),r=R(210,390);foes.push({x:480+Math.cos(a)*r,y:270+Math.sin(a)*r,hp:CFG.mode==='arpg'?3+level:1+Math.floor(level/2),max:3+level,spd:R(.55,1.15)+level*.035,phase:R(0,7)})}}
-function reset(){p={x:480,y:400,hp:100};foes=[];loot=[];turrets=[];score=0;level=1;tick=0;room=0;pearls=0;credits=100;attack=0;won=false;paused=false;running=true;for(let i=0;i<4;i++)loot.push({x:R(80,880),y:R(80,470)});spawn();T.textContent='Survive. Explore. Get stronger.';hud()}
-function bg(){const g=x.createLinearGradient(0,0,0,540);g.addColorStop(0,CFG.bg);g.addColorStop(.58,'#101322');g.addColorStop(1,'#05070e');x.fillStyle=g;x.fillRect(0,0,960,540);const glow=x.createRadialGradient(480,220,10,480,260,520);glow.addColorStop(0,CFG.c+'35');glow.addColorStop(1,'transparent');x.fillStyle=glow;x.fillRect(0,0,960,540);for(let i=0;i<90;i++){let sx=(i*137+tick*.22*(i%4+1))%960,sy=(i*71)%540;x.fillStyle=i%5===0?CFG.c+'aa':'#ffffff30';x.fillRect(sx,sy,1+(i%3),1+(i%3))}x.strokeStyle=CFG.c+'20';x.lineWidth=1;for(let y=310;y<540;y+=28){x.beginPath();x.moveTo(0,y);x.lineTo(960,y);x.stroke()}for(let i=0;i<17;i++){let xx=i*60;x.beginPath();x.moveTo(480,270);x.lineTo(xx,540);x.stroke()}let haze=x.createLinearGradient(0,260,0,540);haze.addColorStop(0,'transparent');haze.addColorStop(1,CFG.c+'16');x.fillStyle=haze;x.fillRect(0,260,960,280)}function actor(a,color,size=22){const player=color==='#f4f0ff',turret=color==='#8dffb0';x.save();x.translate(a.x,a.y);x.shadowBlur=player?24:17;x.shadowColor=color;x.fillStyle=color+'30';x.beginPath();x.arc(0,0,size*.9,0,Math.PI*2);x.fill();x.shadowBlur=0;if(player){let body=x.createRadialGradient(-size*.22,-size*.28,2,0,0,size*.8);body.addColorStop(0,'#ffffff');body.addColorStop(.35,'#d9f9ff');body.addColorStop(.72,'#6b9db2');body.addColorStop(1,'#17263c');x.fillStyle=body;x.beginPath();x.ellipse(0,size*.16,size*.43,size*.58,0,0,Math.PI*2);x.fill();x.fillStyle='#d9efff';x.beginPath();x.arc(0,-size*.35,size*.42,0,Math.PI*2);x.fill();x.fillStyle='#102337';x.beginPath();x.ellipse(0,-size*.34,size*.29,size*.22,0,0,Math.PI*2);x.fill();x.fillStyle='#65f2ff';x.shadowBlur=12;x.shadowColor='#65f2ff';x.fillRect(-size*.2,-size*.4,size*.4,size*.1);x.shadowBlur=0;x.strokeStyle='#e7fcff';x.lineWidth=3;x.beginPath();x.moveTo(-size*.28,size*.55);x.lineTo(-size*.48,size*.85);x.moveTo(size*.28,size*.55);x.lineTo(size*.48,size*.85);x.stroke()}else if(turret){x.fillStyle='#1b443e';x.beginPath();x.arc(0,0,size*.62,0,Math.PI*2);x.fill();x.fillStyle=color;x.beginPath();x.arc(0,0,size*.32,0,Math.PI*2);x.fill();x.strokeStyle='#d9fff0';x.lineWidth=3;x.beginPath();x.moveTo(0,0);x.lineTo(size*.85,-size*.45);x.stroke()}else{let body=x.createRadialGradient(-size*.25,-size*.3,1,0,0,size);body.addColorStop(0,color);body.addColorStop(.6,color);body.addColorStop(1,'#120f22');x.fillStyle=body;x.beginPath();x.moveTo(0,-size*.85);x.lineTo(size*.8,-size*.2);x.lineTo(size*.62,size*.65);x.lineTo(0,size*.9);x.lineTo(-size*.62,size*.65);x.lineTo(-size*.8,-size*.2);x.closePath();x.fill();x.fillStyle='#100b18';x.beginPath();x.ellipse(0,-size*.12,size*.47,size*.27,0,0,Math.PI*2);x.fill();x.fillStyle='#fff1cf';x.shadowBlur=9;x.shadowColor='#ff765d';x.fillRect(-size*.27,-size*.18,size*.16,size*.1);x.fillRect(size*.11,-size*.18,size*.16,size*.1);x.shadowBlur=0}x.restore()}function action(){if(!running||paused)return;attack=14;if(CFG.mode==='dice'){room++;score+=25+level*5;if(room>=5){won=true;running=false;T.textContent='CRYPT CLEARED — YOU WIN!'}else{level=room+1;foes=[];spawn();T.textContent='Room '+(room+1)+' — a new monster approaches.'}}else if(CFG.mode==='defense'){if(credits>=50){credits-=50;turrets.push({x:p.x,y:p.y,cd:0});T.textContent='Turret deployed · credits '+credits}else T.textContent='Need 50 credits for a turret.'}else{let target=foes.slice().sort((a,b)=>D(p,a)-D(p,b))[0];if(target&&D(p,target)<220){target.hp-=CFG.mode==='blade'?3:2;score+=5;if(target.hp<=0){foes.splice(foes.indexOf(target),1);score+=30;loot.push({x:target.x,y:target.y})}}}}
-function update(){if(!running||paused)return;tick++;let dx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0),dy=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0);if(dx||dy){let n=Math.hypot(dx,dy);p.x+=dx/n*3.8;p.y+=dy/n*3.8}p.x=Math.max(22,Math.min(938,p.x));p.y=Math.max(35,Math.min(510,p.y));
-if(CFG.mode==='race'){p.y=440+(keys.ArrowUp||keys.w?-100:0)+(keys.ArrowDown||keys.s?80:0);p.x=Math.max(230,Math.min(730,p.x))}
-if(CFG.mode==='duel'&&tick%110===0){p.hp-=R(5,15);T.textContent='Outlaw fires! Return fire with SPACE.'}
-for(let f of foes){if(CFG.mode==='race'){f.y+=f.spd*2.2;if(f.y>560){f.y=-30;f.x=R(220,740);score+=10}}else if(CFG.mode==='shooter'){f.y+=f.spd*1.8;f.x+=Math.sin(tick/22+f.phase)*1.3;if(f.y>560){f.y=-20;f.x=R(60,900)}}else if(CFG.mode==='maze'){f.x+=Math.sign(p.x-f.x)*f.spd*.6;f.y+=Math.sign(p.y-f.y)*f.spd*.6}else if(CFG.mode!=='dice'&&CFG.mode!=='defense'){let vx=p.x-f.x,vy=p.y-f.y,d=Math.hypot(vx,vy)||1;f.x+=vx/d*f.spd;f.y+=vy/d*f.spd}if(D(p,f)<27&&tick%30===0)p.hp-=CFG.mode==='arpg'?5:8}
-if(CFG.mode==='defense'){for(let t of turrets){t.cd--;if(t.cd<=0){let f=foes[0];if(f){f.hp-=2;t.cd=28;score+=3}}}for(let f of foes){f.y+=f.spd*.7;if(f.y>520){p.hp-=12;f.y=-20;f.x=R(30,930)}}}
-for(let i=loot.length-1;i>=0;i--)if(D(p,loot[i])<27){loot.splice(i,1);score+=CFG.mode==='dive'?50:25;pearls++;p.hp=Math.min(100,p.hp+8);if(CFG.mode==='maze'&&pearls>=3){won=true;running=false;T.textContent='THE MANOR RELEASES YOU — ESCAPED!'}}
-if(CFG.mode==='maze'&&tick%160===0&&loot.length<3)loot.push({x:R(70,890),y:R(80,470)});
-if(foes.length===0&&running&&CFG.mode!=='dice'){level++;spawn();T.textContent='WAVE '+level+' — the challenge intensifies.'}
-if(CFG.mode==='dive'&&pearls>=12){won=true;running=false;T.textContent='12 PEARLS RECOVERED — DIVE COMPLETE!'}
-if(p.hp<=0){p.hp=0;running=false;T.textContent='RUN OVER — press RESTART.'}if(tick%60===0)score++;hud()}
-function drawEnvironment(){x.save();if(CFG.mode==='maze'){x.fillStyle='#080710';x.fillRect(0,0,960,540);x.fillStyle='#281d38';for(let i=0;i<7;i++){x.fillRect(45+i*145,80,32,390);x.fillRect(45+i*145,80,100,18)}x.fillStyle='#b99cff22';for(let i=0;i<5;i++)x.fillRect(90+i*180,125,45,90)}else if(CFG.mode==='defense'){x.strokeStyle='#69f5a522';x.lineWidth=2;for(let xx=0;xx<960;xx+=48){x.beginPath();x.moveTo(xx,0);x.lineTo(xx,540);x.stroke()}for(let yy=0;yy<540;yy+=48){x.beginPath();x.moveTo(0,yy);x.lineTo(960,yy);x.stroke()}x.shadowBlur=40;x.shadowColor='#69f5a5';x.strokeStyle='#69f5a588';x.lineWidth=5;x.beginPath();x.arc(480,270,70,0,7);x.stroke();x.shadowBlur=0}x.restore()}function render(){bg();drawEnvironment();if(CFG.mode==='race'){x.fillStyle='#15162a';x.fillRect(200,0,560,540);x.strokeStyle=CFG.c+'88';x.setLineDash([24,22]);x.lineWidth=5;x.beginPath();x.moveTo(480,0);x.lineTo(480,540);x.stroke();x.setLineDash([])}
-if(CFG.mode==='maze'){x.strokeStyle=CFG.c+'77';x.lineWidth=8;for(let i=0;i<7;i++)x.strokeRect(80+i*105,70+(i%2)*60,85,390-(i%3)*40)}
-for(let l of loot){x.fillStyle=CFG.mode==='maze'?'#ffe78a':CFG.c;x.save();x.translate(l.x,l.y);x.rotate(tick*.04);x.fillRect(-9,-9,18,18);x.restore()}
-for(let t of turrets)actor(t,'#8dffb0',22);for(let f of foes){actor(f,CFG.mode==='arpg'?'#ff513d':CFG.mode==='dive'?'#50e9da':CFG.mode==='duel'?'#c58b54':CFG.c,CFG.mode==='arpg'?28:20);x.fillStyle='#ff6677';x.fillRect(f.x-15,f.y-23,30,4);x.fillStyle='#8dffb0';x.fillRect(f.x-15,f.y-23,30*Math.max(0,f.hp/(f.max||4)),4)}
-actor(p,'#f4f0ff',24);if(attack>0){x.strokeStyle=CFG.c;x.lineWidth=4;x.beginPath();x.arc(p.x,p.y,42+attack,0,Math.PI*2);x.stroke();attack--}
-if(!running){x.fillStyle='#05050bcc';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='bold 32px monospace';x.textAlign='center';x.fillText(won?'MISSION COMPLETE':'READY FOR ANOTHER RUN',480,245);x.font='16px monospace';x.fillStyle=CFG.c;x.fillText(T.textContent,480,292);x.fillStyle='#aaa';x.font='14px monospace';x.fillText('PRESS RESTART TO PLAY AGAIN',480,345)}else if(paused){x.fillStyle='#05050bcc';x.fillRect(0,0,960,540);x.fillStyle='#fff';x.font='bold 34px monospace';x.textAlign='center';x.fillText('PAUSED',480,270)}}
-function loop(){update();render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-document.getElementById('start').onclick=()=>{if(!running)reset();else paused=false};document.getElementById('restart').onclick=reset;
-window.addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' '){e.preventDefault();action()}if(e.key.toLowerCase()==='p')paused=!paused});window.addEventListener('keyup',e=>keys[e.key]=false);
-c.addEventListener('pointerdown',e=>{let r=c.getBoundingClientRect();p.x=(e.clientX-r.left)/r.width*960;p.y=(e.clientY-r.top)/r.height*540;action()});render();
-</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <title>CYBER WARD — GlitchDen</title>
+    <link rel="stylesheet" href="../night.css" />
+    <link rel="stylesheet" href="game.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <a href="../../#world-neon">‹ &nbsp; GLITCHDEN</a
+        ><span>NEON DISTRICT &nbsp; / &nbsp; DEFENCE</span
+        ><button id="sound">Sound off</button><button id="pause">Pause</button>
+      </header>
+      <div id="stage">
+        <canvas
+          tabindex="0"
+          aria-label="Tower grid. Use arrow keys and Enter to select a pad."
+        ></canvas>
+        <div id="stats"></div>
+      </div>
+      <section id="dock">
+        <div id="bar"></div>
+        <div id="info"></div>
+        <div id="orders">
+          <button id="blast">EMP</button><button id="speed">1×</button
+          ><button id="send" class="prime">Send wave</button>
+        </div>
+      </section>
+      <div id="overlay" role="dialog" aria-label="Game menu"></div>
+      <footer>
+        Select a socket to build · 1–5 Buy · Enter Send wave · E EMP · F Speed ·
+        P Pause
+      </footer>
+    </main>
+    <script src="../night.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
