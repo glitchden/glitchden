@@ -78,6 +78,23 @@ function scenery() {
           rnd() > 0.5 ? '#0c091344' : '#c9ba9330',
         );
     }
+  // Inlaid brass seal at the center of the square.
+  g.save();
+  g.translate(500, 326);
+  g.scale(1, 0.566);
+  for (const radius of [121, 134, 160]) {
+    g.beginPath();
+    g.arc(0, 0, radius, 0, 2 * pi);
+    g.strokeStyle = '#c78c484d';
+    g.lineWidth = 3;
+    g.stroke();
+  }
+  for (let j = 0; j < 24; j++) {
+    g.rotate(pi / 12);
+    line('#d1a36d55', 3, 0, 139, 0, 154);
+    if (j % 3 === 0) poly('#e3bd7544', -8, 110, 0, 71, 8, 110, 0, 119);
+  }
+  g.restore();
   for (const side of [-1, 1])
     for (let i = 0; i < 6; i++) {
       const x = 500 + side * (120 + i * 75),
@@ -220,8 +237,20 @@ function draw() {
     g.drawImage(ground, 0, 0);
     if (s.cleared) villagers();
   }
+  if (!stage)
+    for (const x of [244, 756]) {
+      const y = 338;
+      oval(x, y, 22, 8, '#0c0709aa');
+      rect(x - 6, y - 53, 12, 54, '#171119');
+      poly('#402836', x - 20, y - 58, x + 20, y - 58, x + 9, y - 37, x - 9, y - 37);
+      line('#cd8454', 4, x - 19, y - 56, x + 19, y - 56);
+      const flicker = reduced.matches ? 0 : 6 * Math.sin(time * 13 + x);
+      light(x, y - 63, 83 + flicker, '#ff812c8a');
+      poly('#fa762e', x - 12, y - 57, x + flicker, y - 93, x + 11, y - 57);
+      poly('#ffefaa', x - 7, y - 57, x - flicker, y - 76, x + 8, y - 57);
+    }
   const color = ['#ff953a', '#64f4db', '#ff4729', '#84ddff', '#f1bc62'][stage];
-  for (let i = 0; i < 56; i++)
+  for (let i = 0; i < (reduced.matches ? 0 : 56); i++)
     rect((i * 217 + time * 9) % 1000, 580 - ((i * 139 + time * 25) % 580), 2, 3, color + '8a');
   if (!s.items.length) {
     light(575, 299, 60, '#ffbd38cc');
@@ -236,11 +265,44 @@ function draw() {
   for (const e of foes)
     if (e.warn) {
       const [x, y] = pos(e.warn);
-      oval(x, y, 116, 66, '#ff261959');
-      oval(x, y, 116 * (1 - e.warn.t / 1.45), 66 * (1 - e.warn.t / 1.45), '#ff8b299e');
-      text('EVADE', x, y - 70);
+      const w = e.warn,
+        p = 1 - w.t / w.duration,
+        rx = w.radius * 0.849,
+        ry = w.radius * 0.481;
+      const col = w.big ? '#ff5143' : '#ffc451';
+      oval(x, y, rx, ry, w.big ? '#b9001f73' : '#ff930944');
+      oval(x, y, rx * p, ry * p, col + '85');
+      g.beginPath();
+      g.ellipse(x, y, rx, ry, 0, 0, 2 * pi);
+      g.strokeStyle = col;
+      g.lineWidth = 3;
+      g.stroke();
+      if (w.big) text(w.echo ? 'AFTERSHOCK' : 'ERUPTION', x, y - ry - 18, '#fff0ca', 21);
     }
   [...foes, hero, ...(pet ? [pet] : [])].sort((a, b) => a.x + a.y - b.x - b.y).forEach(actor);
+  const [hx, hy] = pos(hero);
+  if (ward > 0) {
+    light(hx, hy - 32, 79, '#48ffda88');
+    oval(hx, hy, 35, 10, '#97ffed88');
+  }
+  if (hero.primed) text('✦', hx, hy - 92, '#76ffeb', 26);
+  for (const e of foes) {
+    const [x, y] = pos(e);
+    if (e.herald) text('HERALD', x, y - 99, '#ffae36', 17);
+    if (e.warn) {
+      const w = e.warn,
+        b = e.boss ? 144 : 95;
+      const color = w.big ? '#ff6657' : '#ffbc54';
+      rect(x - 30, y - b, 60, 6, '#190707');
+      rect(x - 30, y - b, 60 * (1 - w.t / w.duration), 6, color);
+      text('!', x, y - b - 4, color, 24);
+    }
+  }
+  if (hurt > 0 && !reduced.matches) {
+    g.strokeStyle = '#f8443399';
+    g.lineWidth = 17;
+    g.strokeRect(0, 0, 1000, 600);
+  }
   for (const f of fx) {
     const [x, y] = pos(f),
       [u, v] = pos({ x: f.u, y: f.v }),
@@ -261,8 +323,31 @@ function draw() {
       g.ellipse(x, y, f.size * (1 - a) * 0.85, f.size * (1 - a) * 0.48, 0, 0, 2 * pi);
       g.stroke();
     } else if (f.kind === 'slash') {
-      line(f.color, 5, u - 28, v - 51, u + 2, v - 21, u + 35, v - 16);
-      light(u, v - 26, 45, f.color + '88');
+      g.save();
+      g.translate(u, v - 31);
+      g.rotate(Math.atan2(v - y, u - x));
+      const theta = (1 - a) * 2.5 - 1.25;
+      g.beginPath();
+      g.arc(-34, 0, 50, theta - 0.94, theta + 0.38);
+      g.lineWidth = 7 * a;
+      g.strokeStyle = f.color;
+      g.stroke();
+      if (!reduced.matches) {
+        light(0, 0, 55, f.color + '75');
+        for (let j = 0; j < 6; j++) {
+          const angle = j * 2.4,
+            r = (1 - a) * 62;
+          line(
+            f.color,
+            2,
+            r * Math.cos(angle),
+            r * Math.sin(angle),
+            (r + 11) * Math.cos(angle),
+            (r + 11) * Math.sin(angle),
+          );
+        }
+      }
+      g.restore();
     } else text(f.kind, x, y - 64 - 40 * (1 - a), f.color, 25);
     g.globalAlpha = 1;
   }
