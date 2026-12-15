@@ -23,8 +23,8 @@ highlightPortal();
 const preference = matchMedia('(prefers-reduced-motion: reduce)');
 const toggle = document.querySelector('#motion');
 const actors = {
-  cosmic: ['capital'], hell: ['wyrm', 'fire'], neon: ['racer'],
-  wild: ['../cinema/toucan'], legends: ['stride']
+  cosmic: ['capital','escorts'], hell: ['wyrm', 'fire'], neon: ['racer'],
+  wild: ['../cinema/toucan','macaws'], legends: ['stride']
 };
 const active = new Set();
 const clamp = n => Math.max(0, Math.min(n, 1));
@@ -120,8 +120,8 @@ function glow(c,x,y,w,h,color) {
   c.fillRect(-1,-1,2,2);
   c.restore();
 }
-function launch(c,t,p,bg,ship) {
-  convoy(c,t);
+function launch(c,t,p,bg,ship,escorts) {
+  convoy(c,t,escorts);
   const phase = (t + 1.6 + 3*p) % 10;
   const lift = clamp(phase / 3);
   const boost = clamp((phase - 5) / 1.6);
@@ -177,7 +177,6 @@ function perched(c,t,p,bg,dragon,fire) {
     c.drawImage(fire,-length,-height*.54,length,height);
   }
   c.restore();
-  sentries(c,t);
   for (let i=0;i<48;i++) {
     const q = (i*.369+t*.37)%1;
     c.fillStyle = 'rgba(255,170,54,'+(1-q)+')';
@@ -185,28 +184,46 @@ function perched(c,t,p,bg,dragon,fire) {
   }
 }
 // Coordinates measured on the side view normalized to 630 x 189.
-// Tire bottoms at y=183. The panorama's lane divider runs straight at y=415.
+// Source tire bottoms at y=183. Painted decks at 442, 532 and 689
+// in the 724px plate share the same crop and transform as the traffic.
+const traffic = [
+  // contact, width, speed, starting distance, direction, hue
+  [305,49,71,404,1,154], [305,49,71,1055,1,0], [305,49,71,1260,1,60],
+  [367,106,147,336,-1,-75], [367,106,147,1096,-1,0],
+  [476,236,341,495,1,0], [476,236,341,1363,1,-99]
+];
 function race(c,t,p,bg,car) {
- for(const far of [true,false]){
- const w=far?242:352,k=w/630,road=far?384:459;
- const distance=t*(far?274:376)+(far?1010:392);
+ for(const [road,w,speed,start,direction,hue] of traffic){
+ const k=w/630;
+ const distance=t*speed+start;
  const x=distance%(1500+w)-w;
  c.save();
- c.translate(x,road);c.scale(k,k);
+ c.translate(direction===1?x:1500-x,road);
+ c.scale(direction*k,k);
  glow(c,315,-3,364,22,'#05010c');
  glow(c,604,-64,236,17,'#c6fcff');
  glow(c,-46,-98,224,14,'#ff156e');
- c.save();c.scale(1,-.55);c.globalAlpha=.19;c.drawImage(car,0,-183,630,189);c.restore();
- if(far)c.filter='hue-rotate(105deg)';
+ if (road===476) {
+   c.save();c.scale(1,-.48);c.globalAlpha=.24;c.drawImage(car,0,-183,630,189);c.restore();
+ }
+ if(hue)c.filter='hue-rotate('+hue+'deg)';
  c.drawImage(car,0,-183,630,189);
  c.filter='none';
+ if (road<476) {
+   glow(c,586,-63,112,36,'#bcfaff');
+   glow(c,51,-99,95,32,'#ff2456');
+   c.fillStyle='#eeffff';
+   c.fillRect(553,-75,42,11);
+   c.fillStyle='#ff4779';
+   c.fillRect(38,-111,41,12);
+ }
  for(const hub of [132,494]){
  glow(c,hub,0,75,7,'#030310');
  c.save();c.translate(hub,-54);
  c.rotate(distance/(54*k));
  c.beginPath();c.arc(0,0,43,0,2*Math.PI);c.clip();
  c.drawImage(car,-hub,-129,630,189);
- c.strokeStyle=far?'#83fbff':'#ff81ea';c.lineWidth=4;
+ c.strokeStyle=hue?'#83fbff':'#ff81ea';c.lineWidth=4;
  c.beginPath();c.arc(0,0,40,0,4.8);c.stroke();
  for(let i=0;i<5;i++){
  c.rotate(2*Math.PI/5);c.fillStyle=i?'#c6cded99':'#fff';c.fillRect(10,-2,25,4)
@@ -221,12 +238,12 @@ function race(c,t,p,bg,car) {
  c.fillRect((i*117+1500-y*.09)%1500,y,1,14);
  }
 }
-function jungle(c,t,p,bg,bird) {
+function jungle(c,t,p,bg,bird,macaws) {
   // A narrow feathered swath of near foliage sways independently of the cliffs.
   for (let i=0;i<20;i++) {
     const y = 300+i*10;
     const dx = 5*wave(t*1.7+i*.07)*wave(i*Math.PI/20);
-    c.drawImage(bg,0,bg.height*y/500,bg.width*.145,bg.height*.021,dx,y,218,10.5);
+    c.drawImage(bg,0,bg.naturalHeight*y/500,bg.naturalWidth*218/1500,bg.naturalHeight*.021,dx,y,218,10.5);
   }
   for(const [x,y,w,h] of [[747,191,72,75],[881,190,13,76],[970,188,146,145],[1228,188,50,76],[1086,111,160,44]]){
     for(let i=0;i<36;i++){
@@ -236,9 +253,9 @@ function jungle(c,t,p,bg,bird) {
     }
     glow(c,x+w*.5+12*wave(t),y+h,w*1.1,37+9*wave(t*2),'#edffff8c');
   }
-  wildlife(c,t);
+  wildlife(c,t,macaws);
   const x = ((t/13+.19+.18*p)%1)*1700-200;
-  c.drawImage(bird,x,80+35*wave(t*1.4),131,108);
+  toucan(c,t,bird,x);
 }
 function ronin(c,t,p,bg,walk) {
   veil(c,t,-1);
@@ -260,30 +277,27 @@ function ronin(c,t,p,bg,walk) {
   }
 }
 const painters = { cosmic:launch, hell:perched, neon:race, wild:jungle, legends:ronin };
-// Distant escorts travel on separate depth planes behind the launch pad.
-const scout = new Path2D('M-47 -4L-68 -28L-31 -21L-3 -8L29 -7L66 2L17 9L-32 23L-22 9L-53 7Z');
-const barge = new Path2D('M-57 -12H-40L-32 -25H-2L14 -11H41L62 2L46 12H-13L-27 19H-45L-39 10H-59Z');
-function convoy(c,t){
- for(let i=0;i<5;i++){
- const x=((t*(24+i*8)+[420,1090,745,1530,1350][i])%1780)-140;
- const y=[82,145,224,65,302][i]+17*wave(.65*t+i*3);
- const k=[.53,.83,.42,1.14,.94][i],color=i%2?'#ffb26d':'#60efff';
- c.save();c.translate(x,y);c.scale(k,k);c.rotate(.08*wave(t*.56+i));
- glow(c,-76,0,65+6*wave(t*17),10,color);
- const hull=c.createLinearGradient(0,-24,0,17);
- ['#fdedff','#8190b3','#26304b','#070e22','#466594'].forEach((v,j)=>hull.addColorStop(j/4,v));
- c.fillStyle=hull;c.strokeStyle='#acc7e8';c.lineWidth=1.2;
- const shape=i%2?barge:scout;
- c.fill(shape);c.stroke(shape);
- c.fillStyle='#14162d';c.fillRect(-39,-5,62,12);
- c.fillStyle=color;c.fillRect(-55,-6,4,12);c.fillRect(18,-5,14,4);
- for(let j=0;j<6;j++)c.fillRect(-33+j*7,-1,4,2);
- c.fillStyle='#d6f6ff';c.fillRect(-59,-2,5,4);
- c.restore()
- }
+// The escort atlas contains two separately lit vessels, with the engines at left.
+function convoy(c,t,atlas) {
+  for (const [row,offset,altitude,width,speed] of [
+    [1,580,64,121,29], [0,1015,142,228,47], [0,1430,238,96,21]
+  ]) {
+    const x = (offset+t*speed)%(1500+width)-width;
+    const y = altitude+12*wave(t*.48+offset);
+    c.save();
+    c.translate(x,y);
+    c.rotate(.045*wave(t*.32+row));
+    c.globalAlpha = width>130 ? .98 : .78;
+    const k = width/768;
+    c.scale(k,k);
+    for (const jet of row ? [116,198] : [123,162]) {
+      glow(c,row?24:5,jet,85+8*wave(t*10),14,'#73cdffc4');
+    }
+    c.drawImage(atlas,0,256*row,768,256,0,0,768,256);
+    c.restore();
+  }
 }
 const river=new Path2D('M731 328 Q767 343 702 347 Q759 357 581 382 Q473 391 555 409 Q613 425 453 452 Q356 470 495 500');
-const fiend=new Path2D('M-24 0L-17 -6L-19 -27L-11 -38L-22 -60L-30 -48L-34 -28L-40 -39L-37 -67L-26 -73L-32 -88L-15 -76L-9 -81Q-26 -93 -18 -107L-6 -91L6 -91L18 -107Q26 -93 9 -81L15 -76L32 -88L26 -73L37 -67L40 -39L34 -28L30 -48L22 -60L11 -38L19 -27L17 -6L24 0H8L7 -19L0 -31L-7 -19L-8 0Z');
 function caldera(c,t){
  c.save();c.lineCap='round';
  const heat=c.createLinearGradient(0,330,0,500);
@@ -299,9 +313,9 @@ function caldera(c,t){
  glow(c,x+dx,y+h,48,22+wave(t*5)*4,'#ff6816ab')
  }
  c.restore();
- for(let i=0;i<7;i++){
+ for(let i=0;i<2;i++){
  const x=800+245*wave(t*.33+i*1.7),y=167+64*wave(t*.82+i*3.2);
- c.save();c.translate(x,y);c.scale(.32+i*.075,.32+i*.075);
+ c.save();c.translate(x,y);c.scale(.26+i*.055,.26+i*.055);
  for(const side of [-1,1]){
  c.save();c.scale(side,1);c.rotate(.7*wave(t*6+i));c.fillStyle='#210e15';
  c.fill(new Path2D('M-2 0Q12 -23 43 -17Q26 -9 30 4Q18 -1 15 9L0 6Z'));c.restore()
@@ -309,47 +323,62 @@ function caldera(c,t){
  c.fillRect(-4,-5,8,19);c.restore()
  }
 }
-function sentries(c,t){
- for(const [x,y,k] of [[1258,384,.76],[1374,405,1.04],[1158,370,.52]]){
- glow(c,x,y,47,7,'#160408');c.save();c.translate(x,y);
- c.scale(k,k*(1+.033*wave(t*2+x)));c.rotate(.03*wave(t*1.6+y));
- c.fillStyle='#200e16';c.strokeStyle='#f36934';c.lineWidth=1.3;c.fill(fiend);c.stroke(fiend);
- glow(c,0,-83,20,9,'#ff3600');c.fillStyle='#ffee74';
- c.fillRect(-7,-85,5,3);c.fillRect(2,-85,5,3);
- c.fillStyle='#ff530e';c.fill(new Path2D('M-14 -68L0 -61L14 -68L0 -48Z'));
- c.restore()
- }
+// Masks partition the original 623 × 508 toucan at its shoulder seams.
+// Paint only those three regions, so no stationary wings remain underneath.
+const plumage = {
+  back:new Path2D('M273 357L376 284L623 300V508H270Z'),
+  torso:new Path2D('M0 338L210 321Q240 250 309 233L340 155H623V300L380 294L281 366L270 508H0Z'),
+  front:new Path2D('M0 0H305L307 233Q311 266 275 289Q244 312 212 319L0 318Z')
+};
+function toucan(c,t,bird,x) {
+  const beat = t*9.82;
+  const stroke = wave(beat);
+  c.save();
+  c.translate(x+70,141+32*wave(t*1.4)+4*stroke);
+  c.rotate(.1*Math.cos(t*1.4));
+  c.scale(.255,.255);
+  c.translate(-306,-296);
+  function part(mask,x,y,angle,depth) {
+    c.save();
+    c.translate(x,y);
+    c.rotate(angle);
+    c.scale(1,depth);
+    c.translate(-x,-y);
+    c.clip(mask);
+    c.drawImage(bird,0,0);
+    c.restore();
+  }
+  part(plumage.back,325,324,-.42*stroke-.23,.9-.1*stroke);
+  part(plumage.torso,0,0,0,1);
+  part(plumage.front,266,276,.95*stroke-.79,.84+.14*stroke);
+  c.restore();
 }
 
-const feather=new Path2D('M-9 0Q-16 -32 -63 -38L-50 -28L-61 -30L-47 -22L-53 -21Q-29 -6 -16 5Z');
-function wildlife(c,t){
- for(let i=0;i<5;i++){
- const x=(t*(82+i*7)+i*340+526)%1750-130,y=124+27*i+44*wave(.93*t+i*2);
- const k=.44+i*.1;
- c.save();c.translate(x,y);c.scale(k,k);c.rotate(.21*Math.cos(t*.93+i*2));
- const flap=wave(7*t+i);
- c.fillStyle='#113153';c.fill(new Path2D('M-11 3L-81 19L-24 -1Z'));
- c.save();c.scale(-.63,.8);c.rotate(flap*.95);c.fill(feather);c.restore();
- c.fillStyle=i%2?'#f3491f':'#0d92bd';
- c.beginPath();c.ellipse(-9,0,24,9,-.19,0,7);c.ellipse(9,-6,10,10,0,0,7);c.fill();
- c.fillStyle='#ffca4a';c.fill(new Path2D('M16 -11Q28 -10 22 2L15 -3Z'));
- c.fillStyle='#08091a';c.fillRect(10,-10,4,4);
- c.save();c.rotate(.98*flap);
- c.fillStyle='#103676';c.fill(feather);
- c.scale(.72,.78);c.fillStyle='#08d4dc';c.fill(feather);
- c.scale(.68,.6);c.fillStyle='#ffcf39';c.fill(feather);
- c.restore();c.restore()
- }
- for(let i=0;i<9;i++){
- const x=292+i*115+62*wave(t*1.54+i*72),y=376+57*wave(t*2+i);
- c.save();c.translate(x,y);c.rotate(.46*wave(t*3+i));
- c.scale(.15+Math.abs(wave(t*10+i)),1);
- for(let side of [1,-1]){
- c.scale(side,1);c.fillStyle=i%2?'#4edaff':'#ff9d31';c.strokeStyle='#15151e';c.lineWidth=2;
- c.beginPath();c.ellipse(8,-4,7,13,.8,0,7);c.ellipse(6,7,5,7,-.6,0,7);c.fill();c.stroke();
- }
- c.restore()
- }
+// Perspective projection of the spread wings. Each shoulder stays attached
+// as the feathers rise above and sweep below the flight axis.
+function wildlife(c,t,atlas) {
+  for (const [row,start,altitude,width,speed] of [[0,802,136,158,104],[1,632,208,124,91]]) {
+    const x=(start+t*speed)%1840-170;
+    const beat=t*(row?8.6:7.8)+row*2;
+    const y=altitude+29*wave(t*.89+row)+4*wave(beat-.5);
+    c.save();
+    c.translate(x,y);
+    c.rotate(.14*Math.cos(t*.89+row));
+    c.scale(width/420,width/420);
+    function spread(far) {
+      c.save();
+      const phase=beat+(far ? .08 : 0);
+      const lift=wave(phase);
+      c.translate(far?8:0,far ? -4 : 0);
+      c.transform(far ? .38 : .84, .14*lift, far ? -.63 : .19, .93*lift+.08,0,0);
+      c.drawImage(atlas,440,row*256,328,256,-268,-204,328,256);
+      c.restore();
+    }
+    spread(true);
+    c.drawImage(atlas,0,row*256,440,256,-320,-133,440,256);
+    spread(false);
+    c.restore();
+  }
 }
 function veil(c,t,depth){
  for(let i=0;i<10;i++){
