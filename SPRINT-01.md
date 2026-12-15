@@ -1,6 +1,6 @@
 # Sprint 01 — Cinematic Worlds
 
-Implementation [2d2a41f](https://github.com/glitchden/glitchden/commit/2d2a41f8197cb4568206d0850ae15f46533cd2d8) based on d6b04f0. Local verification passed. Merge and production verification pending. The previous main Cloudflare check failed (build 2ca2b4a6-4e6e-40ba-81eb-a1264bf8f475). Cause unknown.
+Implementation [2d2a41f](https://github.com/glitchden/glitchden/commit/2d2a41f8197cb4568206d0850ae15f46533cd2d8) based on d6b04f0. Local verification passed. [PR 1](https://github.com/glitchden/glitchden/pull/1) merged to main as [de88699](https://github.com/glitchden/glitchden/commit/de88699a63a82df5aa8a143843ee2eaf666ce37f). The merged tree matches the tested branch tree 68f5d47. Production remains unverified. GitHub returned no [checks](https://github.com/glitchden/glitchden/commit/de88699a63a82df5aa8a143843ee2eaf666ce37f/checks), statuses or deployment URL for this merge at the time of review. Confirm the matching build in [Cloudflare](https://dash.cloudflare.com/e2e0999c0b8cf0194abcfb88bb9b1739/workers/services/view/delicate-pond-8134/production) and repeat the browser checks on its public URL before marking live. The previous main Cloudflare check failed (build 2ca2b4a6-4e6e-40ba-81eb-a1264bf8f475). Cause unknown.
 
 ## World milestones
 
