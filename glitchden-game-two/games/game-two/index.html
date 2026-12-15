@@ -1,50 +1,43 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#080914"><title>Alien Run: Gem Raid — GlitchDen</title><style>
-*{box-sizing:border-box}body{margin:0;background:#080914;color:#f4f0ff;font-family:system-ui,sans-serif}header{width:min(100%,1000px);margin:auto;padding:18px 22px;display:flex;justify-content:space-between;border-bottom:1px solid #29283d}.brand,.back{color:#eeeaff;text-decoration:none;font:13px monospace}.brand b{color:#b28cff;border:1px solid #b28cff;padding:6px;margin-right:9px}main{width:min(100% - 28px,960px);margin:auto;padding:24px 0 40px}.top{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.eyebrow{color:#68e7e4;font:10px monospace;letter-spacing:.15em;margin:0 0 7px}.top h1{margin:0;font-size:clamp(24px,4vw,34px)}.hint{color:#aaa5bd;font-size:12px;text-align:right}.shell{border:1px solid #51436e;border-radius:12px;overflow:hidden;background:#0e1020;box-shadow:0 15px 55px #0009}canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;image-rendering:pixelated;touch-action:none}.hud{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;padding:12px 15px;border-top:1px solid #29283d;font:12px monospace;color:#c9c4dc}.hud strong{color:#68e7e4}.btn{border:1px solid #64518c;background:#19162b;color:#eeeaff;border-radius:7px;padding:8px 12px;cursor:pointer}.btn:hover{border-color:#68e7e4}.bar{height:5px;background:#211c36}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#68e7e4,#b28cff)}.touch{display:none;justify-content:center;gap:9px;padding:12px}.touch button{min-width:55px;height:45px;touch-action:none}.help{color:#89859f;text-align:center;font-size:12px;line-height:1.7;margin-top:14px}@media(max-width:620px){.touch{display:flex}.top{display:block}.hint{text-align:left;margin-top:7px}.hud{font-size:10px}}
-</style><style>
-/* GLITCHDEN MODERN GAME PRESENTATION */
-:root{color-scheme:dark;--game-accent:#68e7e4}
-body{padding:clamp(14px,3vw,34px)!important;background:radial-gradient(ellipse at 50% -12%,color-mix(in srgb,#68e7e4 13%,transparent),transparent 54%),radial-gradient(ellipse at 100% 80%,rgba(42,187,198,.08),transparent 45%),#070810!important;color:#f7f6ff!important;font-family:Inter,ui-sans-serif,system-ui,sans-serif!important}
-header{width:min(100%,1280px)!important;margin:0 auto 28px!important;padding:13px 18px!important;border:1px solid #ffffff1b!important;border-radius:7px;background:#11121dcc!important;backdrop-filter:blur(16px);font-size:10px!important}
-header a{color:var(--game-accent,#8debf0)!important}
-main{width:min(100%,1280px)!important;margin:0 auto!important;padding:18px 0 44px!important}
-h1{font-size:clamp(38px,5.5vw,66px)!important;letter-spacing:-.075em!important;line-height:.95!important;margin:8px 0 10px!important}
-.sub{font-size:clamp(14px,1.5vw,17px)!important;line-height:1.75!important;color:#c1bfd0!important;max-width:750px!important;margin:0 0 22px!important}
-.top{align-items:end!important;margin-bottom:20px!important}.top h1{font-size:clamp(38px,5.5vw,66px)!important}.hint{font-size:13px!important;line-height:1.7!important;color:#b0adbf!important;max-width:320px}
-.shell{width:100%!important;border:1px solid color-mix(in srgb,var(--game-accent,#8debf0) 35%,#ffffff24)!important;border-radius:9px!important;overflow:hidden;background:#080b15!important;box-shadow:0 28px 100px #000b,0 0 50px color-mix(in srgb,var(--game-accent,#8debf0) 10%,transparent)!important;position:relative}
-.shell:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;border:1px solid #ffffff0b;box-shadow:inset 0 1px #ffffff18}
-canvas{display:block;width:100%!important;height:auto!important;aspect-ratio:16/9!important;image-rendering:auto!important;filter:saturate(1.17) contrast(1.06);touch-action:none}
-.hud{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:15px 18px!important;background:linear-gradient(90deg,#121524f5,#0c101bf5)!important;border:0!important;border-bottom:1px solid #ffffff18!important;font:10px 'DM Mono',ui-monospace,monospace!important;letter-spacing:.08em!important;color:#c9c6d8!important}
-.hud strong,.hud b{color:var(--game-accent,#8debf0)!important}
-.bar{background:#101321!important;padding:14px 18px!important;border-top:1px solid #ffffff18!important;font-size:13px!important}
-button,.btn{border:1px solid color-mix(in srgb,var(--game-accent,#8debf0) 60%,transparent)!important;background:linear-gradient(135deg,color-mix(in srgb,var(--game-accent,#8debf0) 17%,#111321),#151525)!important;color:#fff!important;border-radius:5px!important;padding:11px 16px!important;font-weight:700!important;letter-spacing:.04em;transition:transform .2s,border-color .2s,box-shadow .2s}
-button:hover,.btn:hover{transform:translateY(-2px);border-color:var(--game-accent,#8debf0)!important;box-shadow:0 8px 25px color-mix(in srgb,var(--game-accent,#8debf0) 18%,transparent)}
-.help{width:min(100%,1280px)!important;color:#aaa7bb!important;font-size:13px!important;line-height:1.85!important;padding:19px 4px!important}
-.game-brief{display:grid;grid-template-columns:1fr minmax(220px,.65fr);gap:18px;align-items:center;padding:20px 22px;margin:0 0 20px;border:1px solid #ffffff1a;border-radius:7px;background:linear-gradient(115deg,#141624ed,#0c1019ed);box-shadow:0 12px 40px #0004}
-.game-brief .brief-kicker{font:9px 'DM Mono',monospace;letter-spacing:.16em;color:var(--game-accent,#8debf0);margin-bottom:8px}
-.game-brief p{margin:0;color:#c0bdce;font-size:13px;line-height:1.75}
-.brief-tags{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
-.brief-tags span{font:8px 'DM Mono',monospace;letter-spacing:.1em;color:#c4c0d3;border:1px solid #ffffff20;padding:8px 9px;background:#ffffff06}
-@media(max-width:700px){body{padding:12px!important}.game-brief{grid-template-columns:1fr;padding:16px}.brief-tags{justify-content:flex-start}.hud{font-size:9px!important;gap:9px}.help{font-size:12px!important}.top{align-items:start!important;flex-direction:column}.hint{text-align:left!important}}
-</style></head><body><header><a class="brand" href="../../"><b>G_</b> GLITCHDEN</a><a class="back" href="../../">← Arcade</a></header><main><div class="top"><div><p class="eyebrow">GAME 02 / PIXEL SPACE SHOOTER</p><h1>Alien Run: Gem Raid</h1></div><div class="hint">Three hostile zones. Blast, boost, loot, extract!</div></div><section class="game-brief"><div><div class="brief-kicker">GAME 02 / PIXEL SPACE SHOOTER / GLITCHDEN ORIGINAL</div><p>A side-scrolling sci-fi firefight across three hostile zones. Chain weapon power-ups, collect gems, survive escalating alien pressure and reach the extraction point.</p></div><div class="brief-tags"><span>KEYBOARD + TOUCH</span><span>LIVE RUN HUD</span><span>INSTANT RESTART</span></div></section><section class="shell"><canvas id="game" width="960" height="540"></canvas><div class="bar"><i id="progress"></i></div><div class="hud"><span>ZONE <strong id="zone">1/3</strong></span><span>SCORE <strong id="score">0</strong></span><span>GEMS <strong id="gems">0</strong></span><span>ALIENS <strong id="kills">0</strong></span><span>TIME <strong id="time">0:00</strong></span><span id="status">DROP IN!</span><button class="btn" id="pause">Ⅱ Pause</button><button class="btn" id="restart">↻ Restart</button></div><div class="touch"><button class="btn" id="left">◀</button><button class="btn" id="jump">▲</button><button class="btn" id="fire">✦ FIRE</button><button class="btn" id="right">▶</button></div></section><p class="help">MOVE: A / D or ← / → • JUMP: W / ↑ / Space • FIRE: J / X<br>Collect gems (+100), destroy aliens (+250), grab rapid-fire, shield and mega-blast power-ups.<br><b>TIP:</b> Save a mega blast for a crowded screen. Reach the extraction beacon!</p></main>
-<script>(()=>{const c=document.getElementById('game'),g=c.getContext('2d'),W=960,H=540,$=id=>document.getElementById(id),floor=438;let keys={l:false,r:false,fire:false},jump=false,state='play',zone=0,score=0,gems=0,kills=0,elapsed=0,last=0,cam=0,player,shots,aliens,loot,particles,rapid=0,shield=0,worldEnd;
-const zones=[{end:3300,count:9,bg:'#10243b'},{end:3900,count:12,bg:'#2b1942'},{end:4500,count:15,bg:'#173b38'}];
-function build(){worldEnd=zones[zone].end;player={x:90,y:floor-42,vx:0,vy:0,on:true,hurt:0,face:1};shots=[];particles=[];cam=0;rapid=0;shield=0;aliens=[];for(let i=0;i<zones[zone].count;i++)aliens.push({x:440+i*(worldEnd-650)/zones[zone].count,y:floor-38,hp:zone===2?3:2,alive:true,phase:i});loot=[];for(let i=0;i<Math.floor(worldEnd/160);i++)loot.push({x:260+i*155,y:300+(i%3)*-38,type:i%11===0?'blast':i%9===0?'shield':i%7===0?'rapid':'gem',got:false});state='play';$('zone').textContent=(zone+1)+'/3';$('status').textContent='ZONE '+(zone+1)+' — PUSH RIGHT';$('progress').style.width='0%'}
-function reset(){zone=0;score=0;gems=0;kills=0;elapsed=0;build();sync()}
-function sync(){$('score').textContent=score;$('gems').textContent=gems;$('kills').textContent=kills;$('time').textContent=Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0')}
-function R(x,y,w,h,col){g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)}
-function label(t,x,y,size,col,align='left'){g.fillStyle=col;g.font='bold '+size+'px monospace';g.textAlign=align;g.fillText(t,x,y)}
-function burst(x,y,col,n=9){for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*6,vy:(Math.random()-.5)*6,l:28,col})}
-function draw(){g.clearRect(0,0,W,H);let bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#091329');bg.addColorStop(1,zones[zone].bg);g.fillStyle=bg;g.fillRect(0,0,W,H);g.fillStyle='#242047';g.beginPath();g.arc(760-cam*.08,145,100,0,7);g.fill();for(let i=0;i<130;i++){let x=(i*149-cam*.22+3300)%3300;if(x<W)R(x,(i*79)%H,i%4===0?3:2,2,['#b28cff','#68e7e4','#ffe28a','#ff9ed8'][i%4])}R(0,floor,W,H-floor,'#17152c');R(0,floor,W,5,'#7862a7');for(let x=-(cam%64);x<W;x+=64){R(x,floor+15,30,4,'#302a4d');R(x+18,floor+42,18,3,'#25213e')}
-let ex=worldEnd-cam;if(ex<W+70){g.shadowBlur=25;g.shadowColor='#b28cff';R(ex,floor-90,9,90,'#b28cff');g.shadowBlur=0;label('EXTRACT',ex+5,floor-105,13,'#e4d5ff','center')}
-loot.forEach(d=>{if(d.got)return;let x=d.x-cam,y=d.y+Math.sin(elapsed*4+d.x)*5,col=d.type==='gem'?'#68e7e4':d.type==='rapid'?'#ffe27a':d.type==='shield'?'#70aaff':'#ff91d8';g.shadowColor=col;g.shadowBlur=15;g.fillStyle=col;g.beginPath();g.moveTo(x,y-12);g.lineTo(x+10,y);g.lineTo(x,y+12);g.lineTo(x-10,y);g.fill();g.shadowBlur=0});
-aliens.forEach(a=>{if(!a.alive)return;let x=a.x-cam,y=a.y+Math.sin(elapsed*2+a.phase)*5;R(x-3,y-36,6,10,'#9a75c8');R(x-8,y-40,16,5,'#68e7e4');R(x-18,y-27,36,26,'#6dce91');R(x-23,y-20,5,15,'#4c9f78');R(x+18,y-20,5,15,'#4c9f78');R(x-11,y-20,8,8,'#18233b');R(x+4,y-20,8,8,'#18233b');R(x-9,y-19,3,3,'#ffdc7a');R(x+6,y-19,3,3,'#ffdc7a');R(x-12,y,9,10,'#a1e5a9');R(x+4,y,9,10,'#a1e5a9');if(a.hp===1)R(x-5,y-7,10,3,'#ff7070')});
-shots.forEach(s=>{g.shadowBlur=12;g.shadowColor=s.color;R(s.x-cam,s.y,22,5,s.color);g.shadowBlur=0});
-let x=player.x-cam,y=player.y;if(shield>0){g.strokeStyle='#72baff';g.lineWidth=3;g.shadowBlur=17;g.shadowColor='#72baff';g.beginPath();g.arc(x,y,30,0,7);g.stroke();g.shadowBlur=0}R(x-12,y+5,8,22,'#8d83b5');R(x-8,y+24,7,12,'#ddd9ef');R(x+3,y+24,7,12,'#ddd9ef');R(x-10,y-1,22,25,'#f0edff');R(x-13,y+5,5,14,'#aaa4c8');R(x+9,y+5,5,14,'#aaa4c8');R(x-13,y-18,26,23,'#eeeaff');R(x-9,y-13,18,12,'#253b5b');R(x-6,y-12,7,5,'#70e7ee');R(x+3,y-7,4,4,'#b28cff');R(x+player.face*13,y+5,player.face*19,6,'#b9c2df');R(x+player.face*28,y+7,player.face*8,3,'#68e7e4');particles.forEach(p=>R(p.x-cam,p.y,4,4,p.col));
-if(state!=='play'){g.fillStyle='#080914dc';g.fillRect(0,0,W,H);label(state==='won'?'ZONE CLEARED!':state==='allwon'?'GALAXY LIBERATED!':state==='pause'?'PAUSED':'ASTRONAUT DOWN',W/2,H/2-12,36,state==='dead'?'#ff9b9b':'#68e7e4','center');label(state==='won'?'Next zone — press N':state==='allwon'?'Your score: '+score:'P to resume  •  R to restart',W/2,H/2+30,17,'#eeeaff','center')}}
-function update(dt){if(state!=='play')return;elapsed+=dt/60;player.hurt=Math.max(0,player.hurt-dt);rapid=Math.max(0,rapid-dt);shield=Math.max(0,shield-dt);if(keys.l){player.vx-=.55*dt;player.face=-1}if(keys.r){player.vx+=.55*dt;player.face=1}if(!keys.l&&!keys.r)player.vx*=Math.pow(.82,dt);player.vx=Math.max(-4.5,Math.min(5.2,player.vx));if(jump&&player.on){player.vy=-12.5;player.on=false}jump=false;player.vy=Math.min(13,player.vy+.58*dt);player.x+=player.vx*dt;player.y+=player.vy*dt;if(player.y+42>=floor){player.y=floor-42;player.vy=0;player.on=true}player.x=Math.max(15,Math.min(worldEnd+70,player.x));if(keys.fire&&(!shots.length||performance.now()-shots[shots.length-1].born>(rapid>0?95:240)))shots.push({x:player.x+player.face*24,y:player.y+13,vx:player.face*11,born:performance.now(),color:rapid>0?'#ffe27a':'#ff9bda'});shots.forEach(s=>s.x+=s.vx*dt);shots=shots.filter(s=>s.x>cam-40&&s.x<cam+W+50);
-aliens.forEach(a=>{if(!a.alive)return;if(Math.abs(player.x-a.x)<28&&Math.abs(player.y-a.y)<40&&player.hurt<=0&&shield<=0){player.hurt=65;player.vy=-7;player.vx=-player.face*4;burst(player.x,player.y,'#ff9b9b',10)}shots.forEach(s=>{if(a.alive&&Math.abs(s.x-a.x)<27&&Math.abs(s.y-(a.y-16))<28){a.hp--;s.x=-999;if(a.hp<=0){a.alive=false;kills++;score+=250;burst(a.x,a.y,'#8ce6a5',14)}}})});shots=shots.filter(s=>s.x>-100);
-loot.forEach(d=>{if(!d.got&&Math.abs(player.x-d.x)<27&&Math.abs(player.y+10-d.y)<30){d.got=true;if(d.type==='gem'){gems++;score+=100}else if(d.type==='rapid'){rapid=600;score+=75}else if(d.type==='shield'){shield=600;score+=75}else{aliens.forEach(a=>{if(a.alive&&Math.abs(a.x-player.x)<520){a.alive=false;kills++;score+=250;burst(a.x,a.y,'#ff91d8',12)}})}burst(d.x,d.y,'#68e7e4')}});
-particles.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt});particles=particles.filter(p=>p.l>0);cam=Math.max(0,Math.min(worldEnd-W+180,player.x-250));$('progress').style.width=Math.min(100,player.x/worldEnd*100)+'%';if(player.y>H+30){state='dead';$('status').textContent='MISSION FAILED'}if(player.x>=worldEnd){state=zone===2?'allwon':'won';$('status').textContent='ZONE SECURED'}if(state==='play')$('status').textContent=shield>0?'SHIELD ACTIVE':rapid>0?'RAPID FIRE':'ALIENS: '+aliens.filter(a=>a.alive).length;sync()}
-function frame(t){if(!last)last=t;let dt=Math.min(2,(t-last)/16.67);last=t;update(dt);draw();requestAnimationFrame(frame)}
-function key(e,d){if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','A','d','D','w','W','j','J','x','X'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.l=d;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.r=d;if(['j','J','x','X'].includes(e.key))keys.fire=d;if(d&&['ArrowUp',' ','w','W'].includes(e.key))jump=true;if(d&&e.key.toLowerCase()==='p')state=state==='pause'?'play':'pause';if(d&&e.key.toLowerCase()==='r')reset();if(d&&e.key.toLowerCase()==='n'&&state==='won'){zone++;build()}}
-window.addEventListener('keydown',e=>key(e,true));window.addEventListener('keyup',e=>key(e,false));window.addEventListener('blur',()=>keys={l:false,r:false,fire:false});$('restart').onclick=reset;$('pause').onclick=()=>state=state==='play'?'pause':state==='pause'?'play':state;function hold(id,k){let b=$(id);b.onpointerdown=e=>{e.preventDefault();if(k==='jump')jump=true;else keys[k]=true};['pointerup','pointerleave','pointercancel'].forEach(v=>b.addEventListener(v,()=>{if(k!=='jump')keys[k]=false}))}hold('left','l');hold('right','r');hold('jump','jump');hold('fire','fire');reset();requestAnimationFrame(frame)})();</script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>Alien Run: Gem Raid — GlitchDen</title>
+    <link rel="stylesheet" href="../stories.css" />
+  </head>
+  <body class="raid">
+    <main>
+      <header>
+        <a href="../../#world-cosmic">‹ GLITCHDEN</a><strong>ALIEN RUN</strong
+        ><button id="sound">Sound off</button><button id="pause">Pause</button>
+      </header>
+      <div id="stage">
+        <canvas
+          width="960"
+          height="540"
+          tabindex="0"
+          aria-label="Alien Run side-scrolling adventure"
+        ></canvas>
+        <div id="hud"><b id="title"></b><span id="stats"></span></div>
+        <div id="tip" role="status"></div>
+      </div>
+      <div id="drive">
+        <button data-action="left" aria-label="left">◀</button
+        ><button data-action="right" aria-label="right">▶</button
+        ><button data-action="shoot" aria-label="shoot">Fire</button
+        ><button data-action="jump" aria-label="jump">Jump</button>
+      </div>
+      <div id="overlay" role="dialog" aria-label="Game menu"></div>
+      <footer>
+        A D / ← →　Move　　 Space / W　Jump twice　　 J / X　Fire　　 P　Pause
+      </footer>
+    </main>
+    <script src="../night.js"></script>
+    <script src="../stories.js"></script>
+    <script src="game.js"></script>
+  </body>
+</html>
