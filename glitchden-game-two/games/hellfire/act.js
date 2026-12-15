@@ -2,7 +2,7 @@
 const $ = (id) => document.getElementById(id),
   panel = $('panel'),
   field = $('field');
-const names = ['Emberwatch', 'Thorn Cemetery', 'The Cinder Rift'];
+const names = ['Emberwatch', 'Thorn Cemetery', 'The Cinder Rift', 'Mirror Glacier', 'Kingsfall Ruins'];
 const talents = [
   ['Iron arc', 'Strength', 'Cleave nearby foes. Swords and maces gain +5 damage per rank.'],
   ['Volley', 'Archery', 'Pierce up to five foes at range. Bows gain +4 damage per rank.'],
@@ -41,8 +41,12 @@ const drops = [
   ['Oracle', 0, 49, 0, 0, 'Staff', 0.51, 280],
   ['Doom bell', 0, 78, 0, 0, 'Mace', 0.7, 84],
   ['Ashen oath', 2, 12, 10, 45],
+  ['Grave lantern', 6, 10, 2, 24],
+  ['Ember sabatons', 4, 11, 6, 25],
+  ['Mirror cleaver', 0, 96, 0, 0, 'Mace', 0.65, 100],
+  ['King’s barb', 0, 70, 0, 0, 'Bow', 0.36, 335],
 ];
-const key = 'glitchden.hellfire.act1',
+const key = 'glitchden.hellfire.roads',
   fresh = {
     items: [],
     gear: [],
@@ -57,11 +61,17 @@ const key = 'glitchden.hellfire.act1',
 let s = fresh,
   canSave = true;
 try {
-  const raw = localStorage.getItem(key);
+  const raw = localStorage.getItem(key) ?? localStorage.getItem('glitchden.hellfire.act1');
   if (raw) s = JSON.parse(raw);
 } catch {
   canSave = false;
 }
+s.gold ??= 80;
+s.nodes ??= [];
+s.opened ??= [];
+s.sold ??= [];
+s.volume ??= 0.35;
+s.muted ??= false;
 function save() {
   try {
     if (!canSave) throw Error();
@@ -70,7 +80,7 @@ function save() {
     $('save').textContent = 'Storage unavailable · Session only';
   }
 }
-const level = () => 1 + Math.min(15, Math.floor(s.kills / 2));
+const level = () => 1 + Math.min(115, Math.floor(s.kills / 2));
 function stats(gear = s.gear) {
   const w = drops[gear[0]] || ['Unarmed', 0, 3, 0, 0, 'Fist', 0.45, 55];
   let damage = level() * 2,
@@ -83,6 +93,9 @@ function stats(gear = s.gear) {
     armor += item[3];
     max += item[4];
   }
+  if (has(0)) damage += 5;
+  if (has(5)) max += 28;
+  if (has(6)) armor += 4;
   if (['Sword', 'Mace'].includes(w[5])) damage += 5 * s.ranks[0];
   if (w[5] === 'Bow') damage += 4 * s.ranks[1];
   return {
@@ -90,9 +103,9 @@ function stats(gear = s.gear) {
     armor,
     max,
     weapon: w[5],
-    delay: w[6],
-    range: w[7],
-    speed: 151 + (gear[4] != null ? 21 : 0),
+    delay: w[6] * (has(1) ? 0.92 : 1),
+    range: w[7] + (has(2) ? 18 : 0),
+    speed: 151 + (has(10) ? 26 : 0) + (gear[4] != null ? 21 : 0),
   };
 }
 let hero,
@@ -156,7 +169,9 @@ function gear() {
             (used ? 'class="selected"' : '') +
             ' onclick="equip(' +
             id +
-            ')"><small>' +
+            ')">' +
+            itemIcon(id) +
+            '<small>' +
             slots[slot] +
             ' · ' +
             (used ? 'WORN' : 'EQUIP') +
@@ -195,78 +210,7 @@ function equip(id) {
   save();
   gear();
 }
-function tree(i = Math.max(0, s.skill)) {
-  const node = (j) =>
-    '<button class="' +
-    (i === j ? 'selected' : '') +
-    '" onclick="tree(' +
-    j +
-    ')">' +
-    talents[j][0] +
-    ' ' +
-    s.ranks[j] +
-    '/3</button>';
-  open(
-    title('Oath tree') +
-      '<div class="tree"><div><small>↑ STR / MELEE</small>' +
-      node(0) +
-      '</div><div><small>← BOW</small>' +
-      node(1) +
-      '</div><div>' +
-      node(2) +
-      '<small>↓ WIZARD</small></div><div><small>SHAMAN →</small>' +
-      node(3) +
-      node(4) +
-      '<small>NECRO →</small></div><b>' +
-      s.points +
-      ' points</b></div><h3>' +
-      talents[i][1] +
-      ' · ' +
-      talents[i][0] +
-      '</h3><p>' +
-      talents[i][2] +
-      ' Higher ranks increase power.</p><div class="row"><button id="learn" class="hot" ' +
-      (!s.points || s.ranks[i] >= 3 ? 'disabled' : '') +
-      '>Spend 1 · Equip</button><button id="select" ' +
-      (!s.ranks[i] ? 'disabled' : '') +
-      '>' +
-      (s.skill === i ? 'Equipped' : 'Equip skill') +
-      '</button></div>',
-  );
-  $('learn').onclick = () => {
-    s.points--;
-    s.ranks[i]++;
-    s.skill = i;
-    save();
-    tree(i);
-  };
-  $('select').onclick = () => {
-    s.skill = i;
-    save();
-    tree(i);
-  };
-}
-function travel() {
-  open(
-    title('Waystones') +
-      '<p>Return to Emberwatch to recover. Leaving a battle restarts that zone. Equipment and talents stay with you.</p>' +
-      names
-        .map(
-          (n, i) =>
-            '<p><button ' +
-            (i > s.cleared ? 'disabled' : '') +
-            ' onclick="enter(' +
-            i +
-            ')">' +
-            n +
-            ' · Lv ' +
-            [1, 4, 9][i] +
-            (i < s.cleared ? ' ✓' : '') +
-            '</button></p>',
-        )
-        .join(''),
-  );
-}
+
 function pause() {
   open(
     title('Paused') +
@@ -287,14 +231,16 @@ function reset() {
   attack = false;
   keys = {};
   cool = skillTime = 0;
-  potions = 3;
+  potions = has(12) ? 4 : 3;
   foes = [];
   fx = [];
   until = 0;
   active = s.items.length > 0 && (s.zone !== 0 || !s.cleared);
   stage = s.zone;
   ground = null;
-  if (active) spawn();
+  if (active && !stage) spawn();
+  if (stage) Object.assign(hero, world(s.wave ? gate() - 395 : 0, center(s.wave ? gate() - 395 : 0)));
+  changeScore();
 }
 function spawn() {
   const boss = stage === 2 && s.wave === 3;
@@ -320,6 +266,7 @@ function effect(a, b, color, kind = 'slash', size = 47) {
   fx.push({ x: a.x, y: a.y, u: b.x, v: b.y, color, kind, size, life: 0.32 });
 }
 function hit(e, n, color) {
+  n += (has(3) && e.hp < e.max / 2 ? 22 : 0) + (has(4) && e.boss ? 30 : 0);
   e.hp -= n;
   e.flash = 0.14;
   effect(e, e, color, String(n));
@@ -331,39 +278,47 @@ function cast() {
   const list = nearest(hero),
     first = list[0],
     rank = s.ranks[i],
-    power = 24 + rank * 16 + level() * 4;
+    power =
+      (has(15) ? 22 : 0) +
+      (has(18) && hero.hp <= stats().max / 2 ? 35 : 0) +
+      24 +
+      rank * 16 +
+      level() * 4;
   if (!first) return;
   if (i === 0) {
-    if (dist(first, hero) > 155) return announce('Move closer for Iron arc');
-    effect(hero, hero, '#ffb64d', 'ring', 155);
-    for (const e of list) if (dist(e, hero) < 155) hit(e, power + stats().damage, '#ffd46e');
+    if (dist(first, hero) > (has(19) ? 310 : 155) + mastery())
+      return announce('Move closer for Iron arc');
+    effect(hero, hero, '#ffb64d', 'ring', (has(19) ? 310 : 155) + mastery());
+    for (const e of list)
+      if (dist(e, hero) < (has(19) ? 310 : 155) + mastery()) hit(e, power + stats().damage, '#ffd46e');
   } else if (i === 1) {
     for (const e of list.slice(0, 5)) {
       effect(hero, e, '#99ff99', 'ray');
-      hit(e, power, '#bcff85');
+      hit(e, (power + mastery()) * (has(19) ? 2 : 1), '#bcff85');
     }
   } else if (i === 2) {
-    effect(first, first, '#71dfff', 'ring', 185);
+    effect(first, first, '#71dfff', 'ring', 185 + mastery());
     for (const e of list)
-      if (dist(first, e) < 185) {
-        e.freeze = 2;
+      if (dist(first, e) < 185 + mastery()) {
+        e.freeze = has(19) ? 4 : 2;
         hit(e, power, '#7cdfff');
       }
   } else if (i === 3) {
     let src = hero;
-    for (const e of list.slice(0, 3)) {
+    for (const e of list.slice(0, has(19) ? list.length : 3)) {
       effect(src, e, '#ffff9a', 'ray');
       hit(e, power, '#ffed7c');
       src = e;
     }
-    hero.hp = Math.min(stats().max, hero.hp + 20 + rank * 8);
-  } else pet = { x: hero.x, y: hero.y, life: 12, cool: 0, damage: power };
-  skillTime = i === 4 ? 13 : 4;
+    hero.hp = Math.min(stats().max, hero.hp + 20 + rank * 8 + mastery());
+  } else pet = { x: hero.x, y: hero.y, life: has(19) ? 20 : 12, cool: 0, damage: power };
+  skillTime = (i === 4 ? 13 : 4) * (has(16) ? 0.8 : 1);
+  if (has(17)) hero.hp = Math.min(stats().max, hero.hp + 14);
   announce(talents[i][0]);
 }
 function heal() {
   if (potions && hero.hp < stats().max) {
-    hero.hp = Math.min(stats().max, hero.hp + Math.round(stats().max * 0.55));
+    hero.hp = Math.min(stats().max, hero.hp + Math.round(stats().max * (has(7) ? 0.8 : 0.55)));
     potions--;
     effect(hero, hero, '#7bff99', 'ring', 75);
   }
@@ -371,6 +326,14 @@ function heal() {
 function move(a, b, speed, dt) {
   const d = dist(a, b) || 1,
     r = Math.min(1, (speed * dt) / d);
+  if (stage) {
+    const dest = { x: a.x + (b.x - a.x) * r, y: a.y + (b.y - a.y) * r };
+    const x = Math.max(-30, Math.min(finish() + 60, gate() + 95, u(dest))),
+      mid = center(x),
+      w = widthAt(x);
+    Object.assign(a, world(x, Math.max(mid - w, Math.min(mid + w, v(dest)))));
+    return;
+  }
   a.x = Math.max(-361, Math.min(361, a.x + (b.x - a.x) * r));
   a.y = Math.max(-361, Math.min(361, a.y + (b.y - a.y) * r));
 }
@@ -390,9 +353,15 @@ function strike() {
 function rewards(e) {
   const old = level();
   s.kills++;
-  const id = e.boss ? 28 : Math.min(27, 1 + [0, 6, 15][stage] + s.wave * [2, 3, 4][stage] + e.order);
-  const loot = !s.items.includes(id);
+  s.gold += 10 + stage * 4 + (has(11) ? 6 : 0);
+  const id = e.boss
+    ? [0, 14, 28, 25, 27][stage]
+    : Math.min(27, 1 + [0, 6, 15, 17, 19][stage] + s.wave * (2 + stage) + e.order);
+  const loot = !s.items.includes(id) && !s.sold.includes(id);
   if (loot) s.items.push(id);
+  if (has(8)) hero.hp = Math.min(stats().max, hero.hp + 9);
+  if (has(13)) skillTime -= 1;
+
   if (level() > old) {
     s.points++;
     hero.hp = stats().max;
@@ -407,15 +376,15 @@ function complete() {
   s.cleared = Math.max(s.cleared, stage + 1);
   s.zone = s.wave = 0;
   save();
-  const end = stage === 2;
+  const end = stage === 4;
   open(
     '<small>ACT I / ' +
       names[stage].toUpperCase() +
       '</small><h2>' +
-      (end ? 'The oath is kept' : stage ? 'The graves fall silent' : 'Emberwatch stands') +
+      (end ? 'The oath is kept' : stage ? bosses[stage] + ' falls' : 'Emberwatch stands') +
       '</h2><p>' +
       (end
-        ? 'The Ash Regent falls. Your reward, Ashen Oath plate, awaits in Gear.'
+        ? 'The Hollow King has fallen. All four roads are open for replay.'
         : 'Waystone opened · ' + names[stage + 1]) +
       '</p><p>Level ' +
       level() +
@@ -461,14 +430,18 @@ function update(dt) {
     hero.face = dest.x - dest.y > hero.x - hero.y ? 1 : -1;
     move(hero, dest, a.speed, dt);
   }
+  if (stage && active) {
+    chest();
+    if (!foes.length && u(hero) >= gate() - 175) roadSpawn();
+  }
   if (pet) {
     const victim = nearest(pet)[0];
     pet.cool -= dt;
     pet.life -= dt;
-    if (victim && dist(pet, victim) > 52) move(pet, victim, 255, dt);
+    if (victim && dist(pet, victim) > 52) move(pet, victim, 255 + mastery() * 3, dt);
     else if (victim && pet.cool <= 0) {
       hit(victim, pet.damage, '#9afcaa');
-      pet.cool = 0.85;
+      pet.cool = has(19) ? 0.425 : 0.85;
     }
     if (pet.life <= 0) pet = null;
   }
@@ -483,7 +456,8 @@ function update(dt) {
     }
     if (e.warn) {
       if ((e.warn.t -= dt) <= 0) {
-        if (dist(e.warn, hero) < 137) hero.hp -= Math.max(20, 60 - a.armor);
+        if (dist(e.warn, hero) < 137)
+          hero.hp -= Math.ceil(Math.max(20, 60 - a.armor) * (has(9) ? 0.5 : 1));
         effect(e.warn, e.warn, '#ff4627', 'ring', 137);
         e.warn = null;
       }
@@ -504,19 +478,25 @@ function update(dt) {
     );
     return;
   }
-  if (!active) return;
+  if (!active || !foes.length) return;
   for (const e of foes) if (e.hp <= 0) rewards(e);
   foes = foes.filter((e) => e.hp > 0);
   if (!foes.length) {
     s.wave++;
-    if (s.wave === (stage === 2 ? 4 : 3)) complete();
+    if (s.wave === (stage ? 4 : 3)) complete();
     else {
       save();
-      spawn();
+      if (!stage) spawn();
+      else {
+        if (has(14)) hero.hp = Math.min(hero.hp + 35, stats().max);
+        announce('Road clear · Continue east');
+      }
     }
   }
 }
 function hud() {
+  $('town').hidden = stage !== 0 || !s.cleared;
+  $('coins').textContent = s.gold + ' gold';
   const a = stats();
   function label(id, t) {
     if ($(id).textContent !== t) $(id).textContent = t;
@@ -527,13 +507,7 @@ function hud() {
     '<b>' +
     names[stage] +
     '</b><p>' +
-    (!s.items.length
-      ? 'Take the sword to start the defense.'
-      : active
-        ? s.wave === 3
-          ? 'Ash Regent · Leave the red circle!'
-          : 'Wave ' + (s.wave + 1) + ' of 3 · ' + foes.length + ' remaining'
-        : 'Village safe · Open Travel to choose a zone.') +
+    (!s.items.length ? 'Take the sword' : objective()) +
     '</p>' +
     a.weapon +
     ' · ' +
@@ -543,13 +517,13 @@ function hud() {
     ' armor<p>' +
     (time < until
       ? banner
-      : 'Loot is stored in Gear. Every two kills grant a talent point up to Lv 16.') +
+      : 'Loot is stored in Gear. Every two kills grant a talent point up to Lv 116.') +
     '</p>';
   if ($('journal').innerHTML !== log) $('journal').innerHTML = log;
   $('hp').max = a.max;
   $('hp').value = hero.hp;
   $('xp').max = 2;
-  $('xp').value = level() === 16 ? 2 : s.kills % 2;
+  $('xp').value = level() === 116 ? 2 : s.kills % 2;
   label('tree', 'Talents ' + s.points);
   label('strike', !s.items.length ? 'Take sword' : 'Attack');
   label(
@@ -581,12 +555,21 @@ field.onpointerdown = (e) => {
   const r = field.getBoundingClientRect(),
     x = ((e.clientX - r.left) * 1000) / r.width - 500,
     y = ((e.clientY - r.top) * 600) / r.height - 326;
-  const p = { x: x / 1.2 + y / 0.68, y: y / 0.68 - x / 1.2 };
+  if (!stage && s.cleared && Math.abs(y + 56) < 75 && Math.abs(Math.abs(x) - 168) < 82)
+    return x < 0 ? market() : oracle();
+  const p = world(x + camera() + (stage ? 500 : 0), y);
+  if (stage) {
+    const c = chests().find((c) => Math.hypot(c.x - camera() - 500 - x, c.y - y) < 60);
+    if (c) Object.assign(p, world(c.x, c.y));
+  }
+
   if (!s.items.length) {
     strike();
     return;
   }
-  target = foes.find((f) => Math.hypot((f.x - f.y) * 0.6 - x, (f.x + f.y) * 0.34 - y - 22) < 42);
+  target = foes.find(
+    (f) => Math.hypot(u(f) - camera() - (stage ? 500 : 0) - x, (f.x + f.y) * 0.34 - y - 22) < 42,
+  );
   goal = target ? null : p;
 };
 window.onkeydown = (e) => {
@@ -609,7 +592,7 @@ window.onblur = () => {
 };
 panel.onclose = () => {
   panel.oncancel = null;
-  if (stage !== s.zone || (!active && stage === 0 && s.cleared)) reset();
+  if (stage !== s.zone) reset();
 };
 reset();
 if (!s.items.length)

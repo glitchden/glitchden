@@ -295,6 +295,97 @@
           padding: 7px 5px;
         }
       }
+      svg {
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      .paths {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 4px;
+        margin: 10px 0;
+        text-align: center;
+      }
+      .paths button {
+        display: block;
+        width: 100%;
+        padding: 6px 0;
+        margin-top: 4px;
+        font-size: 12px;
+      }
+      .owned {
+        background: #174943;
+      }
+      #detail {
+        position: sticky;
+        bottom: 0;
+        background: #15121b;
+        padding: 10px 0;
+        font-size: 14px;
+        border-top: 1px solid #815333;
+      }
+      #detail .row {
+        margin-top: 8px;
+      }
+      .tree button {
+        padding: 6px;
+      }
+      .tree {
+        margin: 5px 0;
+      }
+      #toolbar,
+      #town:not([hidden]) {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      #toolbar {
+        margin: 7px auto;
+      }
+      #toolbar button {
+        padding: 7px;
+      }
+      #volume {
+        width: 82px;
+      }
+      main {
+        width: min(1120px, 98%, max(360px, calc((100svh - 245px) * 1.66)));
+      }
+      @media (max-width: 660px) {
+        .paths button {
+          font-size: 11px;
+        }
+        .paths svg {
+          display: block;
+          margin: auto;
+        }
+        .tree svg {
+          display: block;
+          margin: auto;
+        }
+        dialog {
+          padding: 10px;
+        }
+        .tree button {
+          font-size: 11px;
+        }
+        .intro {
+          margin: -10px;
+        }
+        #toolbar {
+          font-size: 12px;
+        }
+        main {
+          width: 100%;
+        }
+      }
+      @media (max-height: 520px) and (orientation: landscape) {
+        main {
+          width: min(100%, calc((100svh - 150px) * 1.67));
+        }
+      }
     </style>
   </head>
   <body>
@@ -320,6 +411,15 @@
         <button id="strike" class="hot">Attack</button><button id="cast">Skill</button
         ><button id="heal">Heal</button><button id="pause">Pause</button>
       </footer>
+      <div id="toolbar">
+        <b id="coins"></b>
+        <div id="town" hidden>
+          <button onclick="market()">Mara · Trade</button
+          ><button onclick="oracle()">Iona · Respec</button>
+        </div>
+        <button id="mute">Music</button
+        ><input type="range" id="volume" aria-label="Music volume" min="0" max="1" step=".05" />
+      </div>
       <div id="journal"></div>
       <div id="hint">
         WASD or tap to move · Hold Space / Attack to pursue · E Skill · Q Heal · I Gear · T Talents · P
@@ -328,6 +428,9 @@
       <div id="save"></div>
     </main>
     <dialog id="panel"></dialog>
+    <script src="score.js"></script>
+    <script src="roads.js"></script>
+    <script src="oaths.js"></script>
     <script src="act.js"></script>
     <script src="scene.js"></script>
   </body>
