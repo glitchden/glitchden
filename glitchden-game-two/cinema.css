@@ -1,35 +1,38 @@
-.world-section[data-world] {
-  background: var(--section-bg,#090911);
-  animation: none;
-  padding-top: 54px;
+.world-section {
+  border-top:1px solid #ffffff17;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--accent) 8%,transparent),transparent 80%);
 }
-.world-section[data-world] .world-canvas {
-  opacity: 1;
-  filter: none;
-  mix-blend-mode: normal;
-  transform: none;
-  height: min(100%,100vh);
-  width: 100%;
-  pointer-events: none;
+.world-inner { max-width:2172px; margin:auto }
+.world-heading,.game-grid { width:min(92%,1440px); margin:auto }
+.world-heading { justify-content:space-between; gap:10px; padding:32px 0 22px }
+.world-heading a { font:bold 14px var(--mono); white-space:nowrap }
+small,strong { color:var(--accent); font:bold 12px var(--mono); letter-spacing:.07em }
+h2,h3 { font-family:"Arial Black",Arial,sans-serif; font-weight:900; letter-spacing:-.045em; line-height:1.08 }
+h2 { font-size:clamp(28px,4vw,65px); margin-top:6px }
+.panorama { position:relative; overflow:clip; aspect-ratio:3; background:#090919 }
+.panorama img,.panorama canvas { position:absolute; inset:0; display:block; width:100%; height:100%; pointer-events:none }
+.game-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr)); gap:20px; padding:28px 0 48px }
+.game-card {
+  position:relative; display:grid; grid-template-columns:30% 1fr;
+  background:#141321; border:1px solid #ffffff26; border-radius:12px;
 }
-.world-section[data-world]::before { display:none }
-.world-section[data-world]::after {
-  z-index:1;
-  opacity:1;
-  pointer-events:none;
-  background:linear-gradient(#06071499,transparent 28%,#05051244 55%,#050512ad);
+.game-card img { position:absolute; width:30%; height:100%; object-fit:cover; border-radius:11px 0 0 11px }
+.game-card div { grid-column:2; display:flex; flex-direction:column; align-items:start; padding:22px }
+h3 { font-size:clamp(22px,1.9vw,32px); margin-top:7px }
+.game-card p { margin:10px 0 16px; color:#ccc9db; font-size:15px }
+.game-card strong { margin-top:auto }
+.game-card:is(:hover,:focus-visible,.is-highlighted) { border-color:var(--accent); box-shadow:0 0 22px color-mix(in srgb,var(--accent) 26%,transparent) }
+.game-card.is-highlighted { outline:2px solid var(--accent); outline-offset:3px }
+@media(max-width:760px) {
+  .world-heading { padding:20px 0 }
+  .world-heading a { padding:8px; font-size:12px }
+  .world-heading small { font-size:10px }
+  .game-grid { gap:14px; padding:20px 0 32px }
+  .game-card div { padding:16px }
+  .game-card p { font-size:14px }
 }
-.world-section .world-heading { text-shadow:0 2px 9px #000,0 1px 24px #000 }
-.world-section .game-grid { margin-top:clamp(140px,22vh,310px) }
-.world-section .game-card.is-highlighted {
-  outline:3px solid var(--accent,#fff);
-  outline-offset:5px;
+@media(max-width:600px) {
+  .panorama { aspect-ratio:2.35 }
+  .panorama img,.panorama canvas { width:127.66%; left:-13.83% }
+  [data-world=hell] .panorama :is(img,canvas) { left:-19% }
 }
-@media(max-width:760px){
-  .world-section[data-world]{padding-top:32px}
-  .world-section .game-grid{margin-top:140px}
-}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto!important}
-  .world-section *, .world-tile { animation:none!important;transition:none!important }
-}.world-section .world-description,.world-section .world-sub{color:#fff;text-shadow:0 1px 3px #000,0 2px 6px #000,0 0 14px #000}
