@@ -147,17 +147,6 @@ kbd {
   z-index: -1;
   object-fit: cover;
 }
-.cover {
-  object-position: 62% 29%;
-}
-.hero:after {
-  content: '';
-  background:
-    linear-gradient(0deg, #090a10, transparent 20%), linear-gradient(90deg, #0708129c, transparent 70%);
-}
-.copy {
-  max-width: 49%;
-}
 .eyebrow {
   display: flex;
   align-items: center;
@@ -304,14 +293,6 @@ nav a:hover,
 footer a {
   color: var(--lime);
 }
-.playing .cover {
-  animation: float 18s ease-in-out infinite alternate;
-}
-@keyframes float {
-  to {
-    transform: scale(1.045);
-  }
-}
 footer {
   text-align: center;
   padding: 70px 20px;
@@ -373,14 +354,9 @@ input {
   .label small {
     letter-spacing: 0;
   }
-  .copy {
-    max-width: 54%;
-  }
+
   .hero {
     height: min(53svh, 55vw);
-  }
-  .cover {
-    object-position: 58% center;
   }
 }
 @media (max-width: 850px) {
@@ -422,29 +398,6 @@ input {
     height: clamp(420px, 57svh, 510px);
     align-items: end;
     padding-bottom: 20px;
-  }
-  .hero:after {
-    background:
-      linear-gradient(0deg, #090a10 2%, #090a10e8 25%, transparent 75%),
-      linear-gradient(50deg, #090a10, transparent 66%);
-  }
-  .cover {
-    height: 78%;
-    object-position: 56% top;
-  }
-  .copy {
-    max-width: 100%;
-  }
-  .copy p {
-    font-size: 14px;
-    max-width: 340px;
-  }
-  h1 {
-    font-size: clamp(46px, 13vw, 74px);
-    margin: 12px 0;
-  }
-  .eyebrow {
-    font-size: 10px;
   }
   .actions {
     margin-top: 16px;
@@ -531,26 +484,190 @@ input {
   }
 }
 
-/* Keep the spotlight centred independently of the panorama crop. */
-.hero { justify-content: center; }
-.hero .copy { text-align:center; width:100%; max-width:none }
-.hero .eyebrow, .hero .actions { justify-content:center }
-.hero .copy p { margin-inline:auto }
-.hero h1 { margin-inline:0; text-shadow:0 4px 30px #050717c4 }
-@media (min-width:651px) {
-  .hero:after {
-    background:linear-gradient(0deg,#090a10,transparent 23%),
-      radial-gradient(ellipse 34% 86% at 50% 60%,#040619d9,transparent),
-      linear-gradient(90deg,#08091245,transparent);
+/* The subject stays on the middle axis at every viewport width. */
+.hero {
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 14px 6px;
+  min-height: 345px;
+  background: #090a10;
+}
+.hero picture {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.hero .cover {
+  object-position: 50% var(--focus, 30%);
+  height: 100%;
+  width: 100%;
+  z-index: auto;
+}
+.hero:after {
+  content: '';
+  background:
+    linear-gradient(0deg, #090a10 0%, #060712dc 14%, #07091777 37%, transparent 63%),
+    radial-gradient(ellipse 43% 38% at 50% 79%, #050611bf, transparent);
+}
+.hero .copy {
+  width: 100%;
+  max-width: none;
+  text-align: center;
+}
+.hero .eyebrow {
+  position: absolute;
+  left: var(--pad);
+  top: 20px;
+  padding: 8px 12px;
+  font-size: 11px;
+  border-radius: 5px;
+  background: #090a10bb;
+}
+.hero .eyebrow:before {
+  width: 24px;
+  height: 9px;
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(42px, min(7vw, 8.4svh), 106px);
+  line-height: 1;
+  text-shadow: 0 3px 16px #070714cf;
+}
+.hero .copy p {
+  margin: 6px auto 0;
+  max-width: 94%;
+  font-size: clamp(15px, 1.18vw, 20px);
+  color: #f6f6ff;
+}
+.hero .actions {
+  justify-content: center;
+  margin-top: clamp(10px, 1.8svh, 22px);
+}
+.hero .actions a {
+  height: clamp(44px, 5.4svh, 54px);
+}
+.reel {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 6px;
+  margin-top: clamp(3px, 1svh, 14px);
+  font: bold 13px var(--mono);
+  letter-spacing: 0.08em;
+  color: #b3b5ca;
+}
+.reel button {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  display: grid;
+  place-items: center;
+  color: white;
+  touch-action: manipulation;
+}
+.reel svg {
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+}
+#rotate {
+  position: absolute;
+  left: calc(100% + 4px);
+  color: #d4d5e3;
+}
+#rotate svg {
+  stroke-width: 3;
+}
+#rotate.stopped svg {
+  stroke: none;
+  fill: var(--lime);
+}
+.position b {
+  color: var(--lime);
+}
+.reel button:hover,
+#rotate:hover {
+  background: #ffffff1a;
+  color: var(--lime);
+}
+.slide-status {
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (max-width: 850px) {
+  .hero .copy p {
+    font-size: 15px;
+    max-width: 540px;
+    min-height: 2.8em;
+    display: grid;
+    place-items: center;
   }
-  .hero .cover {width:100%; object-position:50% 30%; left:clamp(0px, 190px - 6vw, 7vw)}
-  .hero picture::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080910 7%,transparent 23%)}
-  .hero .copy p {max-width: min(410px, 64vw)}
+  .hero .cover {
+    height: 87%;
+  }
+  .hero:after {
+    content: '';
+    background: linear-gradient(0deg, #090a10 12%, #090a10e6 26%, #090a1099 45%, transparent 73%);
+  }
 }
-@media (max-width:650px){
-  .hero:after {background:linear-gradient(0deg,#090a10 3%,#090a10e8 32%,transparent 78%)}
+@media (max-width: 650px) {
+  .hero h1 {
+    font-size: 9.6vw;
+  }
+  .hero {
+    padding-inline: 8px;
+    align-items: center;
+  }
+  .hero .cover {
+    height: 78%;
+    object-position: 50% 30%;
+  }
+  .hero .copy p {
+    max-width: min(95%, 380px);
+    font-size: 14px;
+  }
+  .hero .eyebrow {
+    top: 10px;
+    font-size: 9px;
+    gap: 5px;
+    padding: 6px 8px;
+  }
+  .hero .eyebrow:before {
+    width: 12px;
+  }
 }
-@media (max-height:625px) and (min-width:651px){
-  .hero h1 {font-size:min(8vw,72px)}
-  .hero .actions {margin-top:12px}
+@media (max-height: 630px) and (min-width: 651px) {
+  .hero h1 {
+    font-size: 44px;
+  }
+  .hero .copy p {
+    font-size: 14px;
+  }
+}
+
+/* Raise low subjects clear of the title on shallow, wide screens. */
+@media (min-width: 851px) {
+  .hero picture:is([data-game='neon-drift'], [data-game='dungeon-dice']) {
+    height: 83%;
+    --focus: 70%;
+    mask-image: linear-gradient(black 74%, transparent);
+  }
+}
+@media (max-width: 850px) {
+  .hero .cover {
+    mask-image: linear-gradient(black 72%, transparent);
+  }
+}
+.reel button:not(#rotate) {
+  border-color: #ffffff42;
+  background-color: #0b0c15aa;
+}
+.reel button:not(#rotate):hover {
+  border-color: var(--lime);
 }
