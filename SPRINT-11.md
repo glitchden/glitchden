@@ -19,3 +19,9 @@ Chrome through the real arcade card, separate fresh contexts at 1366×820 and 39
 - Two inscriptions cost 8 ash and gave +8 hit and +3 armor. Tested Bloodstep cooldown and exact bonus damage. Two Eclipse Hollow King hunts paid 8 ash each, ending at 44. Verified follow-up warning, refund, salvage and reload without duplicate items or double payment. Separate assisted reduced-motion run cleared the three-road Eclipse chain for 76 total ash, checked gold exchange and early return.
 - Regression runs completed four routes and eight chests, allocated all 115 points, used all five skills, verified radial arrows and refunded 115. Local captures include Sprint11-fightfalse.jpg, Sprint11-boardfalse.jpg, Sprint11-bosstrue.jpg, Sprint11-cachetrue.jpg and Sprint11-forgetrue.jpg.
 - Simulation assisted travel and late combat. Timed-hit fixtures and enemy state inspection are scripted. Touch was emulated. No physical phone, sustained performance benchmark, full human balance pass or listening test. This is a route-based slice with shared boss mechanics and two affixes. A seamless open world, new classes, unique boss move sets and expanded item rolls remain future work. See the PR for production verification.
+
+## Release checks
+
+The first branch build c79f69ec-b8f0-47d4-8737-2356c654d8f6 failed with no GitHub annotations. The dashboard requires sign-in. Retrying the same game files through the branch integration. Do not treat this record as proof of deployment.
+
+Additional checks for the reduced-motion run started at 1,852 gold and zero ash with the retained Volley build. The three legs paid cumulative ash totals of 12, 26 and 76 and ended at 3,061 gold. Lantern eye appeared exactly once. Checked that exchanging a repeated Thorn Cemetery drop paid 20 gold including the 14 base, and that confirming early return cleared the active chain.
