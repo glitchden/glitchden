@@ -1,0 +1,169 @@
+main {
+  width: min(100%, 1060px, 134dvh);
+}
+#stage {
+  height: min(60dvh, 600px);
+  border: 1px solid #273a57;
+}
+#stats {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-around;
+  padding: 10px;
+  background: #081124cc;
+  font: bold 15px monospace;
+  pointer-events: none;
+}
+#stats b {
+  color: var(--a);
+}
+#dock {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  background: #0a1222;
+  padding: 9px;
+  border-radius: 10px;
+  min-height: 133px;
+}
+#bar,
+#orders {
+  display: flex;
+  gap: 6px;
+}
+#bar {
+  grid-column: 1/-1;
+}
+#bar button {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+#bar b {
+  color: #ffdb85;
+}
+#bar i {
+  font: 24px monospace;
+}
+#info {
+  align-self: center;
+  font-size: 14px;
+  color: #aebdd5;
+  padding: 3px;
+}
+#info strong {
+  color: var(--a);
+}
+#info span {
+  color: #ffdb85;
+}
+#orders {
+  align-items: center;
+}
+#send {
+  min-width: 115px;
+}
+#blast {
+  color: #94e8ff;
+}
+#overlay {
+  background: linear-gradient(90deg, #050817, #050817ee 32%, #05081725 85%);
+}
+#overlay h1 {
+  font-size: clamp(36px, 6.3vw, 80px);
+}
+@media (max-width: 760px) {
+  main {
+    width: 100%;
+  }
+  #stage {
+    height: min(80vw, 55dvh);
+  }
+  #dock {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 6px;
+  }
+  #bar,
+  #orders {
+    gap: 3px;
+  }
+  #bar button {
+    flex-direction: column;
+    line-height: 1.1;
+    gap: 3px;
+    padding: 6px 2px;
+    font-size: 12px;
+  }
+  #bar i {
+    font-size: 18px;
+  }
+  #orders button {
+    flex: 1;
+  }
+  #info {
+    min-height: 54px;
+    align-self: stretch;
+    font-size: 13px;
+  }
+  #stats {
+    font-size: 12px;
+    padding: 7px 0;
+  }
+  #overlay {
+    background: linear-gradient(0deg, #050917 40%, #05081778);
+    justify-content: safe flex-end;
+  }
+  #overlay .row {
+    gap: 5px;
+  }
+}
+@media (max-height: 550px) and (min-width: 600px) {
+  main {
+    display: grid;
+    grid-template-columns: 1fr 34%;
+    width: 100%;
+  }
+  header {
+    grid-column: 1/-1;
+  }
+  #stage {
+    height: calc(100dvh - 54px);
+  }
+  #dock {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 54px);
+    overflow: auto;
+  }
+  #bar,
+  #orders {
+    flex-wrap: wrap;
+  }
+  #bar button {
+    flex: 1 0 30%;
+    font-size: 12px;
+    padding: 4px;
+    gap: 3px;
+    flex-direction: row;
+  }
+  #bar i {
+    display: none;
+  }
+  #orders button {
+    min-width: 50px;
+    padding: 4px;
+  }
+  #stats {
+    font-size: 12px;
+    padding: 5px;
+  }
+  #overlay {
+    justify-content: safe center;
+    background: #030719bd;
+  }
+}

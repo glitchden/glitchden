@@ -35,7 +35,7 @@ function pluck(note, t, length, level, wave) {
   o.stop(t + length + 0.02);
 }
 function play() {
-  if (!window.AudioContext) return;
+  if (document.hidden || !window.AudioContext) return;
   if (!audio) {
     audio = new AudioContext();
     master = audio.createGain();
@@ -80,3 +80,13 @@ addEventListener('DOMContentLoaded', () => {
   addEventListener('pointerdown', play, true);
   addEventListener('keydown', play, true);
 });
+
+// Never let the score follow a player into the arcade or another tab.
+// The next input in this game resumes playback through play().
+function quietScore() {
+  if (audio && audio.state !== 'closed') audio.suspend().catch(() => {});
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) quietScore();
+});
+addEventListener('pagehide', quietScore);

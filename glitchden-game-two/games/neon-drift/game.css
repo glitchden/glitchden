@@ -1,0 +1,112 @@
+#stage {
+  height: min(72dvh, 650px);
+}
+#hud,
+#call {
+  position: absolute;
+  pointer-events: none;
+  text-shadow: 0 2px 6px #02041c;
+  font: bold 16px monospace;
+}
+#hud {
+  inset: 0;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  background: linear-gradient(
+    #03082199,
+    transparent 20%,
+    transparent 82%,
+    #020515aa
+  );
+}
+#hud:empty {
+  display: none;
+}
+#hud b {
+  font: bold italic 32px Arial;
+}
+#hud div:last-child {
+  text-align: right;
+}
+#call {
+  top: 23%;
+  width: 100%;
+  text-align: center;
+  font: bold italic clamp(25px, 5vw, 64px) Arial;
+  color: #ffefaf;
+}
+#drive {
+  display: none;
+  gap: 5px;
+  padding: 8px 0;
+}
+#drive button {
+  flex: 1;
+  min-height: 56px;
+  touch-action: none;
+}
+#drive button:last-child {
+  color: var(--a);
+}
+#drive .held {
+  background: #405481;
+}
+#overlay {
+  bottom: 36px;
+}
+#overlay p {
+  max-width: 310px;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #drive {
+    display: flex;
+  }
+  #stage {
+    height: calc(100dvh - 130px);
+    max-height: 780px;
+  }
+  #hud {
+    font-size: 12px;
+    padding: 10px;
+  }
+  #hud b {
+    font-size: 24px;
+  }
+  #overlay {
+    bottom: 0;
+    justify-content: safe flex-end;
+    padding-bottom: 22px;
+  }
+  footer {
+    display: none;
+  }
+}
+@media (max-height: 550px) {
+  #stage {
+    height: calc(100dvh - 54px);
+  }
+  #drive {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    justify-content: space-between;
+  }
+  #drive button {
+    flex: none;
+    min-width: 55px;
+    background: #061022b8;
+  }
+  #drive button:nth-child(3) {
+    margin-left: auto;
+  }
+  #overlay {
+    bottom: 0;
+    justify-content: safe center;
+    padding: 10px 3%;
+  }
+  #overlay p {
+    max-width: 85%;
+  }
+}
