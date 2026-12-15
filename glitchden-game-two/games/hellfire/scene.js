@@ -246,7 +246,14 @@ function draw() {
       [u, v] = pos({ x: f.u, y: f.v }),
       a = f.life / 0.32;
     g.globalAlpha = a;
-    if (f.kind === 'ray') line(f.color, 4, x, y - 28, u, v - 26);
+    if (f.kind === 'arrow') {
+      g.save();
+      g.translate(x + (u - x) * (1 - a), y - 28 + (v - y) * (1 - a));
+      g.rotate(Math.atan2(v - y, u - x));
+      line(f.color, 3, -46, 0, 0, 0);
+      poly('#fff7cc', 9, 0, -8, -6, -4, 0, -8, 6);
+      g.restore();
+    } else if (f.kind === 'ray') line(f.color, 4, x, y - 28, u, v - 26);
     else if (f.kind === 'ring') {
       g.strokeStyle = f.color;
       g.lineWidth = 5;

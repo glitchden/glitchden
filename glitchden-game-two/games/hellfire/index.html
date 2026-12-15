@@ -101,7 +101,7 @@
       #xp::-webkit-meter-optimum-value {
         background: #ffc267;
       }
-      canvas {
+      #field {
         display: block;
         width: 100%;
         touch-action: none;
@@ -146,34 +146,6 @@
       }
       .intro p {
         width: 64%;
-      }
-      .tree {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 6px;
-        align-items: center;
-        text-align: center;
-        margin: 14px 0;
-      }
-      .tree button {
-        width: 100%;
-        margin: 3px 0;
-        padding: 13px 4px;
-      }
-      .tree div:nth-child(1) {
-        grid-area: 1/2;
-      }
-      .tree div:nth-child(2) {
-        grid-area: 2/1;
-      }
-      .tree div:nth-child(3) {
-        grid-area: 3/2;
-      }
-      .tree div:nth-child(4) {
-        grid-area: 2/3;
-      }
-      .tree b {
-        grid-area: 2/2;
       }
       .items {
         display: grid;
@@ -245,10 +217,6 @@
         .items button {
           font-size: 12px;
         }
-        .tree small {
-          letter-spacing: 0;
-          font-size: 10px;
-        }
       }
       @media (max-height: 520px) and (orientation: landscape) {
         main {
@@ -299,23 +267,6 @@
         vertical-align: middle;
         margin-right: 6px;
       }
-      .paths {
-        display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 4px;
-        margin: 10px 0;
-        text-align: center;
-      }
-      .paths button {
-        display: block;
-        width: 100%;
-        padding: 6px 0;
-        margin-top: 4px;
-        font-size: 12px;
-      }
-      .owned {
-        background: #174943;
-      }
       #detail {
         position: sticky;
         bottom: 0;
@@ -326,12 +277,6 @@
       }
       #detail .row {
         margin-top: 8px;
-      }
-      .tree button {
-        padding: 6px;
-      }
-      .tree {
-        margin: 5px 0;
       }
       #toolbar,
       #town:not([hidden]) {
@@ -354,22 +299,8 @@
         width: min(1120px, 98%, max(360px, calc((100svh - 245px) * 1.66)));
       }
       @media (max-width: 660px) {
-        .paths button {
-          font-size: 11px;
-        }
-        .paths svg {
-          display: block;
-          margin: auto;
-        }
-        .tree svg {
-          display: block;
-          margin: auto;
-        }
         dialog {
           padding: 10px;
-        }
-        .tree button {
-          font-size: 11px;
         }
         .intro {
           margin: -10px;
@@ -387,6 +318,7 @@
         }
       }
     </style>
+    <link rel="stylesheet" href="constellation.css" />
   </head>
   <body>
     <main>
@@ -412,7 +344,7 @@
         ><button id="heal">Heal</button><button id="pause">Pause</button>
       </footer>
       <div id="toolbar">
-        <b id="coins"></b>
+        <button id="stats">Stats</button><b id="coins"></b>
         <div id="town" hidden>
           <button onclick="market()">Mara · Trade</button
           ><button onclick="oracle()">Iona · Respec</button>

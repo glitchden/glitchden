@@ -44,7 +44,7 @@ const effects = [
   ['Rhythm', 'speed', '8% faster attack recovery'],
   ['Reach', 'bow', '+18 weapon reach'],
   ['Execution', 'dagger', '+22 damage against wounded foes below half health'],
-  ['Duelist', 'mace', '+30 damage against bosses'],
+  ['Kingslayer', 'mace', '+30 damage against bosses'],
   ['Vigor', 'life', '+28 maximum life'],
   ['Aegis', 'ward', '+4 armor'],
   ['Remedy', 'gloves', 'Potions heal 25% more maximum life'],
@@ -63,7 +63,7 @@ const effects = [
 ];
 const keystones = [
   'Double the cleave radius',
-  'Volley deals a second hit',
+  'Starquiver · Double Volley damage and fire 24 arrows in a circle, hitting every foe within 420 reach',
   'Freeze lasts four seconds',
   'Storm strikes the whole pack',
   'Knight lasts 20 seconds and attacks twice as often',
@@ -89,73 +89,118 @@ function tree(i = Math.max(0, s.skill), n = -1) {
     learned = root ? s.ranks[i] : Number(has(n, i)),
     max = root ? 3 : 1;
   const ready = root || !!(s.ranks[i] && (n % 5 === 0 || has(n - 1, i)));
-  const mark = (j) =>
-    '<button onclick="tree(' +
-    j +
-    ')" class="' +
-    (i === j ? 'selected' : '') +
-    '">' +
-    icon(seals[j], colors[j]) +
-    schools[j] +
-    ' ' +
-    s.ranks[j] +
-    '</button>';
-  const label = (j) => talents[i][0] + ' · ' + effects[j][0];
-  const detail = (j) => (effects[j][2] || keystones[i]) + ' · ' + affinity(i, j);
-  const node = (j) =>
-    '<button title="' +
-    label(j) +
-    ' — ' +
-    detail(j) +
-    '" class="' +
-    (has(j, i) ? 'owned ' : '') +
-    (j === n ? 'selected' : '') +
-    '" onclick="tree(' +
-    i +
-    ',' +
-    j +
-    ')">' +
-    icon(effects[j][1], colors[i]) +
-    (has(j, i) ? '✓ ' : '') +
-    effects[j][0] +
-    '</button>';
+  const prev = panel.open && $('sky'),
+    zoom = prev ? +$('sky').dataset.zoom : 1;
+  const cx = prev ? (prev.scrollLeft + prev.clientWidth / 2) / zoom : 750,
+    cy = prev ? (prev.scrollTop + prev.clientHeight / 2) / zoom : 750;
+  let wires = '',
+    buttons = '',
+    targets = [];
+  const edge = (a, b, on, color) =>
+    (wires +=
+      '<line x1="' +
+      a[0] +
+      '" y1="' +
+      a[1] +
+      '" x2="' +
+      b[0] +
+      '" y2="' +
+      b[1] +
+      '" stroke="' +
+      (on ? color : '#726154') +
+      '" stroke-width="' +
+      (on ? 4 : 2) +
+      '"/>');
+  const origin = [750, 750],
+    junction = [823, 750];
+  edge(origin, junction, s.ranks[3] || s.ranks[4], colors[3]);
+  schools.forEach((school, j) => {
+    const angle = ([-90, 180, 90, -27, 27][j] * Math.PI) / 180;
+    const at = (r, d) => [
+      750 + Math.cos(angle) * r - Math.sin(angle) * d,
+      750 + Math.sin(angle) * r + Math.cos(angle) * d,
+    ];
+    const base = at(149, 0),
+      color = colors[j];
+    targets.push(base);
+    function place(k, p, parent) {
+      const first = k < 0,
+        last = k % 5 === 4,
+        got = first ? s.ranks[j] : has(k, j);
+      const available = first || (s.ranks[j] && (k % 5 === 0 || has(k - 1, j)));
+      const desc = first
+        ? school + ' · ' + talents[j][1] + ' · ' + talents[j][0] + ' ' + got + '/3 · ' + talents[j][2]
+        : school +
+          ' · ' +
+          effects[k][0] +
+          ' · ' +
+          (effects[k][2] || keystones[j]) +
+          ' · ' +
+          affinity(j, k);
+      edge(parent, p, got, color);
+      buttons +=
+        '<button id="star' +
+        j +
+        '_' +
+        k +
+        '" class="star ' +
+        (first ? 'skill ' : last ? 'cap ' : '') +
+        (got ? 'known ' : available ? 'ready ' : 'locked ') +
+        (i === j && n === k ? 'chosen' : '') +
+        '" style="left:' +
+        p[0] +
+        'px;top:' +
+        p[1] +
+        'px;--ink:' +
+        color +
+        '" title="' +
+        desc +
+        '" aria-label="' +
+        desc +
+        (got ? ' learned' : available ? ' available' : ' locked') +
+        '" onclick="tree(' +
+        j +
+        ',' +
+        k +
+        ')">' +
+        icon(first ? seals[j] : effects[k][1], color) +
+        (first ? '<span>' + talents[j][0] + '</span>' : '') +
+        '</button>';
+    }
+    place(-1, base, j >= 3 ? junction : origin);
+    for (let lane = 0; lane < 4; lane++) {
+      let parent = base;
+      for (let t = 0; t < 5; t++) {
+        const p = at(286 + t * 91, (lane - 1.5) * (69 + t * 27));
+        place(lane * 5 + t, p, parent);
+        parent = p;
+      }
+    }
+  });
   open(
-    title('Oath tree') +
-      '<div class="tree"><div>' +
-      mark(0) +
-      '</div><div>' +
-      mark(1) +
-      '</div><div>' +
-      mark(2) +
-      '</div><div>' +
-      mark(3) +
-      mark(4) +
-      '</div><b>' +
-      s.points +
-      ' points</b></div>' +
-      '<button onclick="tree(' +
-      i +
-      ')">' +
-      icon(seals[i], colors[i]) +
-      talents[i][0] +
-      ' · ' +
-      s.ranks[i] +
-      '/3</button><p>Four paths from this skill. Learn top to bottom. Only the equipped oath’s paths apply.</p><div class="paths">' +
-      roads
+    title('Oath tree · ' + s.points + ' pt') +
+      '<div class="schools">' +
+      schools
         .map(
-          (r, k) =>
-            '<section><small>' +
-            r +
-            '</small>' +
-            Array.from({ length: 5 }, (_, a) => node(k * 5 + a)).join('') +
-            '</section>',
+          (school, j) =>
+            '<button style="color:' + colors[j] + '" data-school="' + j + '">' + school + '</button>',
         )
         .join('') +
       '</div>' +
-      '<div id="detail"><b>' +
-      (root ? talents[i][0] : label(n)) +
+      '<div id="sky" tabindex="0" aria-label="Drag the sky or use arrow keys"><div id="bounds"><div id="stars"><svg width="1500" height="1500">' +
+      wires +
+      '</svg><b id="heart">Oath</b>' +
+      buttons +
+      '</div></div></div>' +
+      '<div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="home">Center</button><button id="plus" aria-label="Zoom in">+</button><small>✦ Skill · ◆ Capstone</small></div>' +
+      '<div id="detail" aria-live="polite"><b>' +
+      schools[i] +
+      ' · ' +
+      talents[i][1] +
+      ' · ' +
+      (root ? talents[i][0] + ' ' + learned + '/3' : roads[Math.floor(n / 5)] + ' / ' + effects[n][0]) +
       '</b> · ' +
-      (root ? talents[i][2] : detail(n)) +
+      (root ? talents[i][2] : (effects[n][2] || keystones[i]) + ' · ' + affinity(i, n)) +
       (!ready ? ' Requires ' + (!s.ranks[i] ? talents[i][0] : effects[n - 1][0]) : '') +
       '<div class="row"><button id="learn" class="hot" ' +
       (!ready || !s.points || learned >= max ? 'disabled' : '') +
@@ -167,6 +212,40 @@ function tree(i = Math.max(0, s.skill), n = -1) {
       (s.skill === i ? 'Equipped' : 'Equip oath') +
       '</button></div></div>',
   );
+  const sky = $('sky');
+  function view(z, x, y) {
+    sky.dataset.zoom = z;
+    $('bounds').style.width = $('bounds').style.height = 1500 * z + 'px';
+    $('stars').style.transform = 'scale(' + z + ')';
+    sky.scrollTo(x * z - sky.clientWidth / 2, y * z - sky.clientHeight / 2);
+  }
+  view(zoom, cx, cy);
+  if (prev) $('star' + i + '_' + n).focus({ preventScroll: true });
+  for (const b of panel.querySelectorAll('[data-school]'))
+    b.onclick = () => {
+      const j = +b.dataset.school;
+      view(1, ...targets[j]);
+      tree(j);
+    };
+  $('home').onclick = () => view(1, 750, 750);
+  for (const [id, step] of [
+    ['minus', -0.2],
+    ['plus', 0.2],
+  ])
+    $(id).onclick = () => {
+      const z = +sky.dataset.zoom;
+      view(
+        Math.max(0.35, Math.min(1.8, z + step)),
+        (sky.scrollLeft + sky.clientWidth / 2) / z,
+        (sky.scrollTop + sky.clientHeight / 2) / z,
+      );
+    };
+  sky.onpointerdown = (e) => {
+    if (e.pointerType !== 'mouse' || e.target.closest('button')) return;
+    sky.setPointerCapture(e.pointerId);
+    sky.onpointermove = (m) => sky.scrollBy(-m.movementX, -m.movementY);
+  };
+  sky.onlostpointercapture = () => (sky.onpointermove = null);
   const apply = () => {
     s.skill = i;
     hero.hp = Math.min(hero.hp, stats().max);

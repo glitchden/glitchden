@@ -83,30 +83,97 @@ function save() {
 const level = () => 1 + Math.min(115, Math.floor(s.kills / 2));
 function stats(gear = s.gear) {
   const w = drops[gear[0]] || ['Unarmed', 0, 3, 0, 0, 'Fist', 0.45, 55];
-  let damage = level() * 2,
-    armor = 0,
-    max = 104 + level() * 6;
-  for (const id of gear) {
-    if (id == null) continue;
-    const item = drops[id];
-    damage += item[2];
-    armor += item[3];
-    max += item[4];
+  const totals = {},
+    rows = [];
+  function add(key, label, base, item, bonus = 0) {
+    totals[key] = base + item + bonus;
+    rows.push([label, base, item, bonus, totals[key]]);
   }
-  if (has(0)) damage += 5;
-  if (has(5)) max += 28;
-  if (has(6)) armor += 4;
-  if (['Sword', 'Mace'].includes(w[5])) damage += 5 * s.ranks[0];
-  if (w[5] === 'Bow') damage += 4 * s.ranks[1];
-  return {
-    damage,
-    armor,
-    max,
-    weapon: w[5],
-    delay: w[6] * (has(1) ? 0.92 : 1),
-    range: w[7] + (has(2) ? 18 : 0),
-    speed: 151 + (has(10) ? 26 : 0) + (gear[4] != null ? 21 : 0),
-  };
+  const sum = (k) => gear.reduce((n, id) => n + (drops[id]?.[k] || 0), 0);
+  const weaponBonus = ['Sword', 'Mace'].includes(w[5])
+    ? 5 * s.ranks[0]
+    : w[5] === 'Bow'
+      ? 4 * s.ranks[1]
+      : 0;
+  add('max', 'Life', 104 + level() * 6, sum(4), has(5) ? 28 : 0);
+  add('damage', 'Hit', 2 * level(), sum(2), weaponBonus + (has(0) ? 5 : 0));
+  add('armor', 'Armor', 0, sum(3), has(6) ? 4 : 0);
+  add('range', 'Reach', 55, w[7] - 55, has(2) ? 18 : 0);
+  add('rate', 'Hits/s', 1 / 0.45, 1 / w[6] - 1 / 0.45, has(1) ? 1 / (w[6] * 0.92) - 1 / w[6] : 0);
+  add('speed', 'Speed', 151, gear[4] != null ? 21 : 0, has(10) ? 26 : 0);
+  return { ...totals, rows, weapon: w[5], delay: 1 / totals.rate };
+}
+function sheet() {
+  const a = stats(),
+    fmt = (n) => Number(n.toFixed(3));
+  open(
+    title('Character') +
+      '<p>Level ' +
+      level() +
+      ' · ' +
+      a.weapon +
+      ' · ' +
+      (talents[s.skill]?.[0] || 'No oath') +
+      '</p><table><thead><tr><th>Stat</th><th>Base + Lv</th><th>Gear</th><th>Talents</th><th>Total</th></tr></thead><tbody>' +
+      a.rows
+        .map(
+          ([name, ...values]) =>
+            '<tr><th>' +
+            name +
+            '</th>' +
+            values
+              .map((v, i) => '<td>' + (i > 0 && i < 3 && v > 0 ? '+' : '') + fmt(v) + '</td>')
+              .join('') +
+            '</tr>',
+        )
+        .join('') +
+      '</tbody></table><p>Hits/s assumes continuous attacks in reach. Weapon ranks apply even with another oath equipped. Only the equipped oath grants path bonuses.</p><b>Active paths & conditions</b><ul>' +
+      (effects
+        .map(([name, , desc], n) =>
+          has(n)
+            ? '<li>' +
+              name +
+              ' · ' +
+              (desc || keystones[s.skill]) +
+              ' · ' +
+              affinity(s.skill, n) +
+              '</li>'
+            : '',
+        )
+        .join('') || '<li>No path bonuses</li>') +
+      '</ul><button onclick="gear()">Gear</button>',
+  );
+}
+$('stats').onclick = sheet;
+function doll(filter) {
+  return (
+    '<div class="doll">' +
+    slots
+      .map((name, j) => {
+        const id = s.gear[j];
+        return (
+          '<button class="slot ' +
+          (filter === j ? 'selected' : '') +
+          '" style="grid-area:' +
+          ['2/1', '1/2', '2/2', '2/3', '4/2', '3/2', '3/1', '3/3'][j] +
+          '" onclick="gear(' +
+          j +
+          ')">' +
+          (id == null
+            ? icon(['sword', 'helm', 'chest', 'gloves', 'boots', 'pants', 'ring', 'ring'][j], '#938998')
+            : itemIcon(id)) +
+          '<small>' +
+          name +
+          '</small><br>' +
+          (drops[id]?.[0] || 'Empty') +
+          '</button>'
+        );
+      })
+      .join('') +
+    '</div><div class="row"><button onclick="gear()">All items</button><b>' +
+    (slots[filter] || 'Inventory') +
+    '</b><button onclick="sheet()">Stats</button></div>'
+  );
 }
 let hero,
   foes,
@@ -140,10 +207,10 @@ function open(html) {
 }
 const title = (name) =>
   '<div class="row"><h2>' + name + '</h2><button onclick="panel.close()">Back</button></div>';
-function gear() {
+function gear(filter = -1) {
   const a = stats();
   open(
-    title('Armory') +
+    title('Equipped gear') +
       '<p>' +
       a.weapon +
       ' · ' +
@@ -152,12 +219,18 @@ function gear() {
       a.armor +
       ' armor · ' +
       a.max +
-      ' life<br>Armor reduces each hit. Boots also increase speed.</p><div class="items">' +
+      ' life<br>Armor reduces each hit. Boots also increase speed.</p>' +
+      doll(filter) +
+      (!s.items.some((id) => filter === -1 || drops[id][1] === filter)
+        ? '<p>No matching items yet.</p>'
+        : '') +
+      '<div class="items">' +
       [...s.items]
+        .filter((id) => filter === -1 || drops[id][1] === filter)
         .reverse()
         .sort((a, b) => drops[a][1] - drops[b][1])
         .map((id) => {
-          const [name, slot, dmg, arm, hp, type, delay, range] = drops[id],
+          const [name, slot, dmg, arm, hp, type] = drops[id],
             old = s.gear[slot],
             used = old === id;
           const test = s.gear.slice();
@@ -180,7 +253,14 @@ function gear() {
             '<span>' +
             (slot
               ? [delta(dmg, 'hit'), delta(arm, 'armor'), delta(hp, 'HP')].join('')
-              : type + ' · ' + b.damage + ' hit / ' + delay + 's · ' + range + ' reach') +
+              : type +
+                ' · ' +
+                b.damage +
+                ' hit / ' +
+                Number(b.delay.toFixed(3)) +
+                's · ' +
+                b.range +
+                ' reach') +
             '</span>' +
             (used
               ? ''
@@ -200,6 +280,7 @@ function gear() {
         .join('') +
       '</div>',
   );
+  panel.scrollTop = 0;
 }
 function equip(id) {
   if (!s.items.includes(id)) return;
@@ -208,7 +289,7 @@ function equip(id) {
   hero.hp += stats().max - before;
   hero.hp = Math.max(1, hero.hp);
   save();
-  gear();
+  gear(drops[id][1]);
 }
 
 function pause() {
@@ -295,6 +376,18 @@ function cast() {
     for (const e of list.slice(0, 5)) {
       effect(hero, e, '#99ff99', 'ray');
       hit(e, (power + mastery()) * (has(19) ? 2 : 1), '#bcff85');
+    }
+    if (has(19)) {
+      for (let j = 0; j < 24; j++) {
+        const angle = (j * Math.PI) / 12;
+        effect(
+          hero,
+          { x: hero.x + 420 * Math.cos(angle), y: hero.y + 420 * Math.sin(angle) },
+          '#caff89',
+          'arrow',
+        );
+      }
+      for (const e of list) if (dist(hero, e) <= 420) hit(e, power + mastery(), '#eeff93');
     }
   } else if (i === 2) {
     effect(first, first, '#71dfff', 'ring', 185 + mastery());
@@ -533,7 +626,7 @@ function hud() {
   label('heal', 'Heal ×' + potions);
 }
 $('tree').onclick = () => tree();
-$('gear').onclick = gear;
+$('gear').onclick = () => gear();
 $('map').onclick = travel;
 $('pause').onclick = pause;
 $('cast').onclick = cast;
