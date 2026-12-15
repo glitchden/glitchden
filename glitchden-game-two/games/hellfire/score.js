@@ -61,7 +61,7 @@ function play() {
   if (audio.state === 'suspended') audio.resume();
 }
 function volume() {
-  document.getElementById('mute').textContent = s.muted ? 'Music off' : 'Music on';
+  document.getElementById('mute').textContent = s.muted ? 'Sound off' : 'Sound on';
   document.getElementById('volume').value = s.volume;
   if (master) master.gain.setTargetAtTime(s.muted ? 0 : s.volume, audio.currentTime, 0.06);
 }

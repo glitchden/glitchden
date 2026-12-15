@@ -46,8 +46,10 @@ function objective() {
   if (!stage) return 'Defend Emberwatch · Wave ' + (s.wave + 1) + '/3';
   if (foes.length)
     return s.wave === 3
-      ? bosses[stage] + ' · Evade red circles'
-      : 'Clear the road · ' + foes.length + ' left';
+      ? bosses[stage] + ' · Dodge the eruption'
+      : surge()
+        ? 'Bell surge · Slay the herald and pack · ' + foes.length
+        : 'Clear the road · ' + foes.length + ' left';
   return (
     'East → ' +
     bosses[stage] +
@@ -64,7 +66,7 @@ function travel() {
       '<canvas id="atlas" width="960" height="320" aria-label="From Emberwatch through the forest, rift and ice pass to Kingsfall"></canvas>' +
       '<p>' +
       s.gold +
-      ' gold · Leaving restarts the route. Cleared roads can be replayed.</p>' +
+      ' gold · Leaving forfeits unfinished chains. Cleared roads can be replayed.</p>' +
       names
         .map(
           (n, i) =>
@@ -112,7 +114,7 @@ function travel() {
 }
 function roadSpawn() {
   const boss = s.wave === 3;
-  for (let j = 0; j < (boss ? 1 : stage + 2); j++) {
+  for (let j = 0; j < (boss ? 1 : stage + 2 + (surge() ? 2 : 0)); j++) {
     const x = gate() + (j % 2) * 45;
     const max = boss ? [0, 420, 750, 1240, 1780][stage] : [0, 80, 132, 204, 275][stage];
     foes.push({
@@ -124,7 +126,8 @@ function roadSpawn() {
       delay: 1,
       freeze: 0,
       flash: 0,
-      ritual: 2,
+      herald: surge() && j === 0,
+      ritual: boss ? 0.45 : 0.65,
     });
   }
 }

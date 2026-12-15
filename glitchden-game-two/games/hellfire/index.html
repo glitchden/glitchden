@@ -317,6 +317,82 @@
           width: min(100%, calc((100svh - 150px) * 1.67));
         }
       }
+
+      #evade {
+        background: linear-gradient(#194044, #0c242d);
+        color: #a9ffef;
+        border-color: #459997;
+      }
+      #bell,
+      .receipt,
+      #route {
+        color: #ffda87;
+        border-color: #db8c43;
+      }
+      #bell {
+        background: linear-gradient(#62271b, #2d1213);
+      }
+      .bounty {
+        display: block;
+        width: 100%;
+        text-align: left;
+        margin: 7px 0;
+        background: linear-gradient(95deg, #36232a, #18141f);
+        border-left: 4px solid #f19855;
+      }
+      .choices,
+      .forge {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+        margin: 10px 0;
+      }
+      .choices button,
+      .forge span {
+        flex: 1;
+      }
+      .choices button {
+        padding: 10px 4px;
+        font-size: 13px;
+      }
+      .forge {
+        border-bottom: 1px solid #ffffff22;
+        padding: 6px 0;
+      }
+      .forge button {
+        padding: 10px 6px;
+      }
+      dialog h3 {
+        margin-top: 21px;
+        color: #ffcb87;
+      }
+      #panel:has(.bounty) {
+        background: radial-gradient(ellipse at top right, #4b201f55, transparent 60%), #120f18;
+      }
+      @media (max-width: 650px) {
+        footer button {
+          padding: 7px 2px;
+          min-width: 0;
+          min-height: 44px;
+          font-size: 11px;
+        }
+        .forge {
+          font-size: 13px;
+        }
+      }
+      .casket {
+        margin: 28px auto;
+        width: 102px;
+        padding: 20px;
+        text-align: center;
+        border: 2px solid #d39b52;
+        background: radial-gradient(#773526, #311a25);
+        box-shadow: 0 0 30px #e2844d55;
+      }
+      .casket svg {
+        width: 48px;
+        height: 48px;
+      }
     </style>
     <link rel="stylesheet" href="constellation.css" />
   </head>
@@ -341,21 +417,23 @@
       ></canvas>
       <footer>
         <button id="strike" class="hot">Attack</button><button id="cast">Skill</button
-        ><button id="heal">Heal</button><button id="pause">Pause</button>
+        ><button id="evade">Evade</button><button id="heal">Heal</button
+        ><button id="pause">Pause</button>
       </footer>
       <div id="toolbar">
-        <button id="stats">Stats</button><b id="coins"></b>
+        <button hidden id="bell">Contracts & forge</button><button hidden id="return">Town</button
+        ><button hidden id="route"></button><button id="stats">Stats</button><b id="coins"></b>
         <div id="town" hidden>
           <button onclick="market()">Mara · Trade</button
           ><button onclick="oracle()">Iona · Respec</button>
         </div>
         <button id="mute">Music</button
-        ><input type="range" id="volume" aria-label="Music volume" min="0" max="1" step=".05" />
+        ><input type="range" id="volume" aria-label="Audio volume" min="0" max="1" step=".05" />
       </div>
       <div id="journal"></div>
       <div id="hint">
-        WASD or tap to move · Hold Space / Attack to pursue · E Skill · Q Heal · I Gear · T Talents · P
-        Pause
+        Shift to evade · WASD or tap to move · Hold Space / Attack to pursue · E Skill · Q Heal · I Gear
+        · T Talents · P Pause
       </div>
       <div id="save"></div>
     </main>
@@ -363,6 +441,7 @@
     <script src="score.js"></script>
     <script src="roads.js"></script>
     <script src="oaths.js"></script>
+    <script src="bell.js"></script>
     <script src="act.js"></script>
     <script src="scene.js"></script>
   </body>

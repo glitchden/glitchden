@@ -45,6 +45,9 @@ const drops = [
   ['Ember sabatons', 4, 11, 6, 25],
   ['Mirror cleaver', 0, 96, 0, 0, 'Mace', 0.65, 100],
   ['King’s barb', 0, 70, 0, 0, 'Bow', 0.36, 335],
+  ['Gloam edge', 0, 62, 0, 0, 'Sword', 0.34, 87],
+  ['Pilgrim treads', 4, 2, 5, 28],
+  ['Lantern eye', 7, 10, 1, 14],
 ];
 const key = 'glitchden.hellfire.roads',
   fresh = {
@@ -72,6 +75,14 @@ s.opened ??= [];
 s.sold ??= [];
 s.volume ??= 0.35;
 s.muted ??= false;
+s.packPaid ??= [];
+s.ash ??= 0;
+s.rule ??= 0;
+s.rank ??= 0;
+s.cache ??= 0;
+s.marks ??= {};
+s.run ??= null;
+s.pending ??= null;
 function save() {
   try {
     if (!canSave) throw Error();
@@ -96,8 +107,8 @@ function stats(gear = s.gear) {
       ? 4 * s.ranks[1]
       : 0;
   add('max', 'Life', 104 + level() * 6, sum(4), has(5) ? 28 : 0);
-  add('damage', 'Hit', 2 * level(), sum(2), weaponBonus + (has(0) ? 5 : 0));
-  add('armor', 'Armor', 0, sum(3), has(6) ? 4 : 0);
+  add('damage', 'Hit', 2 * level(), sum(2) + 8 * inscriptions(gear, 1), weaponBonus + (has(0) ? 5 : 0));
+  add('armor', 'Armor', 0, sum(3) + 3 * inscriptions(gear, 2), has(6) ? 4 : 0);
   add('range', 'Reach', 55, w[7] - 55, has(2) ? 18 : 0);
   add('rate', 'Hits/s', 1 / 0.45, 1 / w[6] - 1 / 0.45, has(1) ? 1 / (w[6] * 0.92) - 1 / w[6] : 0);
   add('speed', 'Speed', 151, gear[4] != null ? 21 : 0, has(10) ? 26 : 0);
@@ -127,7 +138,10 @@ function sheet() {
             '</tr>',
         )
         .join('') +
-      '</tbody></table><p>Hits/s assumes continuous attacks in reach. Weapon ranks apply even with another oath equipped. Only the equipped oath grants path bonuses.</p><b>Active paths & conditions</b><ul>' +
+      '</tbody></table>' +
+      (tempered() ? '<p>Bloodstep · +35 on first hit after evade</p>' : '') +
+      (s.gear[7] === 35 ? '<p>Lantern eye · +32 skill power</p>' : '') +
+      '<p>Hits/s assumes continuous attacks in reach. Weapon ranks apply even with another oath equipped. Only the equipped oath grants path bonuses.</p><b>Active paths & conditions</b><ul>' +
       (effects
         .map(([name, , desc], n) =>
           has(n)
@@ -211,6 +225,7 @@ function gear(filter = -1) {
   const a = stats();
   open(
     title('Equipped gear') +
+      (tempered() ? '<b>Bloodstep active · Evade primes +35 hit</b>' : '') +
       '<p>' +
       a.weapon +
       ' · ' +
@@ -248,6 +263,7 @@ function gear(filter = -1) {
             slots[slot] +
             ' · ' +
             (used ? 'WORN' : 'EQUIP') +
+            (s.marks[id] ? ' · ' + sigils[s.marks[id]] : '') +
             '</small><br>' +
             name +
             '<span>' +
@@ -295,14 +311,16 @@ function equip(id) {
 function pause() {
   open(
     title('Paused') +
-      '<p>Tap a foe to pursue it or hold Attack for the closest target. Tap open ground to move. Evade red rings before they erupt. Loot goes straight into Gear.</p><p>WASD move · Space attack · E skill · Q potion · T talents · I gear</p>',
+      '<p>Tap a foe to pursue it or hold Attack for the closest target. Tap open ground to move. Shift or Evade dashes toward movement or facing. You are safe for 0.33s every 2.4s. Leave amber strikes and red eruptions before the rings fill. Loot goes straight into Gear.</p><p>WASD move · Space attack · E skill · Q potion · T talents · I gear</p>',
   );
 }
-function enter(zone) {
+function enter(zone, run = null) {
   if (zone > s.cleared) return;
   panel.close();
+  s.packPaid = [];
+  s.run = run;
   s.zone = zone;
-  s.wave = 0;
+  s.wave = run?.hunt ? 3 : 0;
   save();
   reset();
 }
@@ -312,6 +330,7 @@ function reset() {
   attack = false;
   keys = {};
   cool = skillTime = 0;
+  dash = ward = recovery = stopping = hurt = 0;
   potions = has(12) ? 4 : 3;
   foes = [];
   fx = [];
@@ -347,6 +366,12 @@ function effect(a, b, color, kind = 'slash', size = 47) {
   fx.push({ x: a.x, y: a.y, u: b.x, v: b.y, color, kind, size, life: 0.32 });
 }
 function hit(e, n, color) {
+  if (hero.primed) {
+    n += 35;
+    hero.primed = false;
+    effect(e, e, '#79ffed', 'ring', 90);
+  }
+  if (!reduced.matches) stopping = 0.032;
   n += (has(3) && e.hp < e.max / 2 ? 22 : 0) + (has(4) && e.boss ? 30 : 0);
   e.hp -= n;
   e.flash = 0.14;
@@ -362,10 +387,12 @@ function cast() {
     power =
       (has(15) ? 22 : 0) +
       (has(18) && hero.hp <= stats().max / 2 ? 35 : 0) +
+      (s.gear[7] === 35 ? 32 : 0) +
       24 +
       rank * 16 +
       level() * 4;
   if (!first) return;
+  sound([170, 660, 880, 300, 122][i], [55, 250, 420, 1050, 49][i], 0.23);
   if (i === 0) {
     if (dist(first, hero) > (has(19) ? 310 : 155) + mastery())
       return announce('Move closer for Iron arc');
@@ -442,15 +469,22 @@ function strike() {
   }
   attack = true;
   goal = null;
+  target = nearest(hero)[0] || null;
 }
 function rewards(e) {
+  if (s.packPaid.includes(e.order)) return;
+  s.packPaid.push(e.order);
   const old = level();
   s.kills++;
   s.gold += 10 + stage * 4 + (has(11) ? 6 : 0);
   const id = e.boss
     ? [0, 14, 28, 25, 27][stage]
     : Math.min(27, 1 + [0, 6, 15, 17, 19][stage] + s.wave * (2 + stage) + e.order);
-  const loot = !s.items.includes(id) && !s.sold.includes(id);
+  const loot = !e.boss && !s.items.includes(id) && !s.sold.includes(id);
+  if (!loot && !e.boss) {
+    if (s.rule === 1) s.ash++;
+    if (s.rule === 2) s.gold += 6;
+  }
   if (loot) s.items.push(id);
   if (has(8)) hero.hp = Math.min(stats().max, hero.hp + 9);
   if (has(13)) skillTime -= 1;
@@ -460,14 +494,17 @@ function rewards(e) {
     hero.hp = stats().max;
   }
   announce(
-    (loot ? '+ ' + drops[id][0] : 'Enemy slain') + (level() > old ? ' · Level up! +1 point' : ''),
+    (loot ? '+ ' + drops[id][0] : ['Enemy slain', 'Salvaged · +1 ash', 'Exchanged · +6 gold'][s.rule]) +
+      (level() > old ? ' · Level up! +1 point' : ''),
   );
-  save();
+  // Keys prevent paying twice if Gear or another control saves mid-pack.
+  if (!e.boss) save();
 }
 function complete() {
   active = false;
   s.cleared = Math.max(s.cleared, stage + 1);
   s.zone = s.wave = 0;
+  const receipt = runReward();
   save();
   const end = stage === 4;
   open(
@@ -475,17 +512,24 @@ function complete() {
       names[stage].toUpperCase() +
       '</small><h2>' +
       (end ? 'The oath is kept' : stage ? bosses[stage] + ' falls' : 'Emberwatch stands') +
-      '</h2><p>' +
-      (end
-        ? 'The Hollow King has fallen. All four roads are open for replay.'
-        : 'Waystone opened · ' + names[stage + 1]) +
+      '</h2><p class="receipt">' +
+      receipt +
+      '</p><p>' +
+      (s.run
+        ? 'Road secured · ' + (s.run.index + 1) + ' of ' + s.run.path.length + ' next'
+        : end
+          ? 'The Hollow King has fallen. All four roads are open for replay.'
+          : 'Waystone opened · ' + names[stage + 1]) +
       '</p><p>Level ' +
       level() +
       ' · ' +
       s.points +
       ' talent points available · ' +
       s.items.length +
-      ' items</p><button class="hot" onclick="enter(0)">Return to Emberwatch</button>',
+      ' items</p>' +
+      (s.run
+        ? '<button class="hot" onclick="panel.close()">Continue → ' + names[s.zone] + '</button>'
+        : '<button class="hot" onclick="enter(0)">Return to Emberwatch</button>'),
   );
   panel.oncancel = () => {
     panel.oncancel = null;
@@ -494,7 +538,18 @@ function complete() {
 }
 function update(dt) {
   if (panel.open) return;
+  if (stopping > 0) {
+    stopping -= dt;
+    return;
+  }
   time += dt;
+  ward -= dt;
+  recovery -= dt;
+  hurt -= dt;
+  if (dash > 0) {
+    move(hero, hero.aim, 1080, Math.min(dt, dash));
+    dash -= dt;
+  }
   cool -= dt;
   skillTime -= dt;
   hero.swing -= dt;
@@ -504,17 +559,18 @@ function update(dt) {
     dy = Number(!!keys.s) - Number(!!keys.w);
   const prey = target?.hp > 0 ? target : attack ? nearest(hero)[0] : null;
   let dest = goal;
-  if (prey) {
+  if (prey && dash <= 0) {
     if (dist(hero, prey) > a.range) dest = prey;
     else if (cool <= 0) {
       cool = a.delay;
       hero.swing = 0.22;
       hero.face = prey.x - prey.y > hero.x - hero.y ? 1 : -1;
       effect(hero, prey, a.weapon === 'Staff' ? '#c495ff' : '#ffe59f', a.range > 100 ? 'ray' : 'slash');
+      sound(a.weapon === 'Mace' ? 110 : a.range > 100 ? 760 : 340, a.range > 100 ? 245 : 55, 0.12);
       hit(prey, a.damage, '#fff1cb');
     }
   }
-  if (dx || dy) {
+  if ((dx || dy) && dash <= 0) {
     dest = { x: hero.x + 100 * (dx + dy), y: hero.y + 100 * (dy - dx) };
     goal = target = null;
   }
@@ -543,25 +599,20 @@ function update(dt) {
     e.flash -= dt;
     e.freeze -= dt;
     if (e.freeze > 0) continue;
-    if (e.boss && (e.ritual -= dt) < 0 && !e.warn) {
-      e.warn = { x: hero.x, y: hero.y, t: 1.45 };
-      e.ritual = e.hp < 375 ? 3 : 4.5;
-    }
     if (e.warn) {
-      if ((e.warn.t -= dt) <= 0) {
-        if (dist(e.warn, hero) < 137)
-          hero.hp -= Math.ceil(Math.max(20, 60 - a.armor) * (has(9) ? 0.5 : 1));
-        effect(e.warn, e.warn, '#ff4627', 'ring', 137);
-        e.warn = null;
-      }
+      if ((e.warn.t -= dt) <= 0) resolveTell(e, a);
+      continue;
+    }
+    if ((e.boss || e.herald) && (e.ritual -= dt) <= 0) {
+      danger(e, true);
+      e.ritual = e.hp < e.max / 2 ? 2.1 : 3.4;
       continue;
     }
     e.delay -= dt;
-    if (dist(e, hero) > (e.boss ? 80 : 42)) move(e, hero, 45 + stage * 14, dt);
+    if (dist(e, hero) > (e.boss ? 80 : 42)) move(e, hero, (45 + stage * 14) * (1 + tier() * 0.18), dt);
     else if (e.delay <= 0) {
-      hero.hp -= Math.max(3, (e.boss ? 30 : 10 + stage * 5) - a.armor);
-      e.delay = 1.35;
-      effect(hero, hero, '#ff5353', 'slash');
+      danger(e, false);
+      e.delay = 1.05;
     }
   }
   if (hero.hp <= 0) {
@@ -575,10 +626,15 @@ function update(dt) {
   for (const e of foes) if (e.hp <= 0) rewards(e);
   foes = foes.filter((e) => e.hp > 0);
   if (!foes.length) {
+    s.packPaid = [];
+    if (surge()) {
+      s.pending = { cache: s.run.cache, amount: s.run.tier + 2 };
+    }
     s.wave++;
     if (s.wave === (stage ? 4 : 3)) complete();
     else {
       save();
+      if (s.pending) claim();
       if (!stage) spawn();
       else {
         if (has(14)) hero.hp = Math.min(hero.hp + 35, stats().max);
@@ -623,8 +679,47 @@ function hud() {
     'cast',
     s.skill < 0 ? 'Skill' : talents[s.skill][0] + (skillTime > 0 ? ' ' + Math.ceil(skillTime) : ''),
   );
+  $('bell').hidden = stage !== 0 || !s.cleared;
+  $('return').hidden = !stage;
+  $('evade').disabled = !active || recovery > 0;
+  label('evade', recovery > 0 ? recovery.toFixed(1) + 's' : 'Evade');
+  label(
+    'route',
+    s.pending
+      ? 'Claim cache'
+      : s.run
+        ? tiers[tier()] +
+          ' · ' +
+          (s.run.hunt ? 'Hunt' : s.run.index + 1 + '/' + s.run.path.length) +
+          (surge() ? ' · SURGE' : '')
+        : '',
+  );
+  $('route').hidden = !s.pending && !s.run;
   label('heal', 'Heal ×' + potions);
 }
+$('bell').onclick = board;
+$('return').onclick = leaveRoad;
+$('route').onclick = () => {
+  if (s.pending) claim();
+  else if (s.run)
+    open(
+      title(tiers[tier()]) +
+        '<p>' +
+        s.run.path.map((z) => names[z]).join(' → ') +
+        '</p><p>' +
+        (s.run.hunt
+          ? 'Hunt · ' + drops[prizes[stage]][0]
+          : caches[s.run.cache][0] + ' · ' + drops[caches[s.run.cache][1]][0]) +
+        '</p>',
+    );
+};
+$('evade').onpointerdown = (e) => {
+  e.preventDefault();
+  evade();
+};
+$('evade').onclick = (e) => {
+  if (!e.detail) evade();
+};
 $('tree').onclick = () => tree();
 $('gear').onclick = () => gear();
 $('map').onclick = travel;
@@ -674,7 +769,7 @@ window.onkeydown = (e) => {
   if (k === ' ') e.preventDefault();
   if (e.repeat) return;
   keys[k] = true;
-  ({ ' ': strike, e: cast, q: heal, i: gear, t: () => tree(), p: pause })[k]?.();
+  ({ shift: evade, ' ': strike, e: cast, q: heal, i: gear, t: () => tree(), p: pause })[k]?.();
 };
 window.onkeyup = (e) => {
   keys[e.key.toLowerCase()] = false;
@@ -690,5 +785,5 @@ panel.onclose = () => {
 reset();
 if (!s.items.length)
   open(
-    '<div class="intro"><small>ACT I · EMBERWATCH</small><h2>Ashen Oath</h2><p>The village bell rang once beneath the earth. Now the dead are at the gates. The last guard left you a sword.</p><button class="hot" id="start" onclick="panel.close()">Enter the village</button></div>',
+    '<div class="intro"><small>ACT I · EMBERWATCH</small><h2>Ashen Oath</h2><p>The village bell rang once beneath the earth. Now the dead are at the gates. The last guard left you a sword.</p><p>Hold Attack to pursue. Tap Evade or press Shift before a danger ring fills.</p><button class="hot" id="start" onclick="panel.close()">Enter the village</button></div>',
   );
