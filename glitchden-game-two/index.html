@@ -6,68 +6,56 @@
   <meta name="theme-color" content="#080713">
   <meta name="description" content="Play eleven original GlitchDen arcade games across five cinematic worlds.">
   <title>GlitchDen — Arcade</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="cinema.css">
-  <script defer src="script.js"></script>
+  <link rel="stylesheet" href="style.css?v=10">
+  <link rel="stylesheet" href="cinema.css?v=10">
+  <script defer src="script.js?v=10"></script>
 </head>
 <body>
+<a class="skip" href="#explore">Skip to worlds</a>
 <header>
-  <a href="#worlds" class="brand"><svg viewBox="0 0 13 9" width="32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M2 0h1v1H2zM10 0h1v1h-1zM3 1h1v1H3zM9 1h1v1H9zM2 3h2V2h5v1h2v1h1v1h1v3h-1V6h-1v2H9V7H4v1H2V6H1v2H0V5h1V4h1zM3 4v1h2V4zm5 0v1h2V4zM4 8h2v1H4zm3 0h2v1H7z"/></svg> GLITCHDEN</a>
-  <nav><a href="#about">About</a><button id="motion" type="button" aria-pressed="true" hidden>Motion on</button></nav>
+<a href="#worlds" class="brand"><svg width="38" height="34" viewBox="0 0 40 36" aria-hidden="true"><path fill="#beff4d" d="M9 2H39L34 10H14L9 26H24L26 21H16L18 14H37L30 34H0Z"/><path fill="#121219" d="M0 16H13V19H0Z"/></svg>GLITCHDEN</a>
+<nav><a href="#explore">Worlds</a><a href="#about">About</a>
+<button id="search" hidden><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M13 13L19 19"/></svg>Find game <kbd>/</kbd></button>
+<button id="motion" hidden></button></nav>
 </header>
 <main>
-  <section id="worlds" aria-label="Arcade lobby">
-    <div class="marquee">
-      <h1 aria-label="GlitchDen"><svg aria-hidden="true" viewBox="0 0 53 7" shape-rendering="crispEdges">
-        <defs><linearGradient id="chrome" x2="0" y2="1"><stop stop-color="white"/><stop offset=".45" stop-color="#99faff"/><stop offset=".48" stop-color="#44dcff"/><stop offset=".5" stop-color="#9185ff"/><stop offset="1" stop-color="#ffa9fd"/></linearGradient></defs>
-        <path fill="url(#chrome)" d="M0 0h1v1h-1ZM1 0h1v1h-1ZM2 0h1v1h-1ZM3 0h1v1h-1ZM4 0h1v1h-1ZM0 1h1v1h-1ZM0 2h1v1h-1ZM0 3h1v1h-1ZM2 3h1v1h-1ZM3 3h1v1h-1ZM4 3h1v1h-1ZM0 4h1v1h-1ZM4 4h1v1h-1ZM0 5h1v1h-1ZM4 5h1v1h-1ZM0 6h1v1h-1ZM1 6h1v1h-1ZM2 6h1v1h-1ZM3 6h1v1h-1ZM4 6h1v1h-1ZM6 0h1v1h-1ZM6 1h1v1h-1ZM6 2h1v1h-1ZM6 3h1v1h-1ZM6 4h1v1h-1ZM6 5h1v1h-1ZM6 6h1v1h-1ZM7 6h1v1h-1ZM8 6h1v1h-1ZM9 6h1v1h-1ZM10 6h1v1h-1ZM12 0h1v1h-1ZM13 0h1v1h-1ZM14 0h1v1h-1ZM15 0h1v1h-1ZM16 0h1v1h-1ZM14 1h1v1h-1ZM14 2h1v1h-1ZM14 3h1v1h-1ZM14 4h1v1h-1ZM14 5h1v1h-1ZM12 6h1v1h-1ZM13 6h1v1h-1ZM14 6h1v1h-1ZM15 6h1v1h-1ZM16 6h1v1h-1ZM18 0h1v1h-1ZM19 0h1v1h-1ZM20 0h1v1h-1ZM21 0h1v1h-1ZM22 0h1v1h-1ZM20 1h1v1h-1ZM20 2h1v1h-1ZM20 3h1v1h-1ZM20 4h1v1h-1ZM20 5h1v1h-1ZM20 6h1v1h-1ZM24 0h1v1h-1ZM25 0h1v1h-1ZM26 0h1v1h-1ZM27 0h1v1h-1ZM28 0h1v1h-1ZM24 1h1v1h-1ZM24 2h1v1h-1ZM24 3h1v1h-1ZM24 4h1v1h-1ZM24 5h1v1h-1ZM24 6h1v1h-1ZM25 6h1v1h-1ZM26 6h1v1h-1ZM27 6h1v1h-1ZM28 6h1v1h-1ZM30 0h1v1h-1ZM34 0h1v1h-1ZM30 1h1v1h-1ZM34 1h1v1h-1ZM30 2h1v1h-1ZM34 2h1v1h-1ZM30 3h1v1h-1ZM31 3h1v1h-1ZM32 3h1v1h-1ZM33 3h1v1h-1ZM34 3h1v1h-1ZM30 4h1v1h-1ZM34 4h1v1h-1ZM30 5h1v1h-1ZM34 5h1v1h-1ZM30 6h1v1h-1ZM34 6h1v1h-1ZM36 0h1v1h-1ZM37 0h1v1h-1ZM38 0h1v1h-1ZM39 0h1v1h-1ZM36 1h1v1h-1ZM40 1h1v1h-1ZM36 2h1v1h-1ZM40 2h1v1h-1ZM36 3h1v1h-1ZM40 3h1v1h-1ZM36 4h1v1h-1ZM40 4h1v1h-1ZM36 5h1v1h-1ZM40 5h1v1h-1ZM36 6h1v1h-1ZM37 6h1v1h-1ZM38 6h1v1h-1ZM39 6h1v1h-1ZM42 0h1v1h-1ZM43 0h1v1h-1ZM44 0h1v1h-1ZM45 0h1v1h-1ZM46 0h1v1h-1ZM42 1h1v1h-1ZM42 2h1v1h-1ZM42 3h1v1h-1ZM43 3h1v1h-1ZM44 3h1v1h-1ZM45 3h1v1h-1ZM42 4h1v1h-1ZM42 5h1v1h-1ZM42 6h1v1h-1ZM43 6h1v1h-1ZM44 6h1v1h-1ZM45 6h1v1h-1ZM46 6h1v1h-1ZM48 0h1v1h-1ZM52 0h1v1h-1ZM48 1h1v1h-1ZM49 1h1v1h-1ZM52 1h1v1h-1ZM48 2h1v1h-1ZM49 2h1v1h-1ZM52 2h1v1h-1ZM48 3h1v1h-1ZM50 3h1v1h-1ZM52 3h1v1h-1ZM48 4h1v1h-1ZM51 4h1v1h-1ZM52 4h1v1h-1ZM48 5h1v1h-1ZM51 5h1v1h-1ZM52 5h1v1h-1ZM48 6h1v1h-1ZM52 6h1v1h-1Z"/>
-      </svg></h1>
-      <p>SELECT YOUR WORLD</p>
-    </div>
-    <div class="selector-frame">
-      <a class="world-tile" data-world="cosmic" href="#world-cosmic" data-highlight-game="games/game-one/" aria-label="Go to COSMIC FRONTIER and highlight ASTEROID HOP">
-        <span class="rail">COSMIC FRONTIER</span>
-        <span class="screen">
-          <img alt="" src="assets/arcade/game-one.webp">
-          <b>ASTEROID HOP</b>
-        </span>
-        <span class="deck" aria-hidden="true"><i></i><strong>01</strong><em></em></span>
-      </a>
-      <a class="world-tile" data-world="hell" href="#world-hell" data-highlight-game="games/hellfire/" aria-label="Go to INFERNAL REALMS and highlight HELLFIRE: ASHEN OATH">
-        <span class="rail">INFERNAL REALMS</span>
-        <span class="screen">
-          <img alt="" src="assets/arcade/hellfire.webp">
-          <b>HELLFIRE:<br>ASHEN OATH</b>
-        </span>
-        <span class="deck" aria-hidden="true"><i></i><strong>02</strong><em></em></span>
-      </a>
-      <a class="world-tile" data-world="neon" href="#world-neon" data-highlight-game="games/neon-drift/" aria-label="Go to NEON DISTRICT and highlight NEON DRIFT">
-        <span class="rail">NEON DISTRICT</span>
-        <span class="screen">
-          <img alt="" src="assets/arcade/neon-drift.webp">
-          <b>NEON DRIFT</b>
-        </span>
-        <span class="deck" aria-hidden="true"><i></i><strong>03</strong><em></em></span>
-      </a>
-      <a class="world-tile" data-world="wild" href="#world-wild" data-highlight-game="games/abyssal/" aria-label="Go to WILD & UNTAMED and highlight ABYSSAL">
-        <span class="rail">WILD & UNTAMED</span>
-        <span class="screen">
-          <img alt="" src="assets/arcade/abyssal.webp">
-          <b>ABYSSAL</b>
-        </span>
-        <span class="deck" aria-hidden="true"><i></i><strong>04</strong><em></em></span>
-      </a>
-      <a class="world-tile" data-world="legends" href="#world-legends" data-highlight-game="games/bladebound/" aria-label="Go to DARK LEGENDS and highlight BLADEBOUND">
-        <span class="rail">DARK LEGENDS</span>
-        <span class="screen">
-          <img alt="" src="assets/arcade/bladebound.webp">
-          <b>BLADEBOUND</b>
-        </span>
-        <span class="deck" aria-hidden="true"><i></i><strong>05</strong><em></em></span>
-      </a>
-    </div>
-    <a class="collection" href="#world-cosmic">11 GAMES <span>✦</span> FREE PLAY <span>✦</span> 5 WORLDS</a>
-  </section>
+<section id="worlds" aria-label="Arcade lobby">
+<div class="hero">
+<picture><source media="(max-width:650px)" srcset="assets/arcade/orbit-phone.webp"><img class="cover" fetchpriority="high" alt="" src="assets/arcade/orbit.webp"></picture>
+<div class="copy">
+<small class="eyebrow">ARCADE SPOTLIGHT</small>
+<h1>ASTEROID<br><em>HOP</em></h1>
+<p>Launch across crumbling asteroids and chart your own path through the galaxy.</p>
+<div class="actions"><a class="primary" href="games/game-one/" aria-label="Play Asteroid Hop">▶ &nbsp; Play now</a><a href="#explore">Explore worlds ↓</a></div>
+</div>
+</div>
+<div id="explore"><div class="heading"><h2>Explore worlds</h2><span>05 WORLDS &nbsp; / &nbsp; 11 GAMES</span></div>
+<div class="selector-frame"><a class="world-tile" data-world="cosmic" href="#world-cosmic" data-highlight-game="games/game-one/" aria-label="Go to COSMIC FRONTIER and highlight ASTEROID HOP">
+ <span class="art" style="--order:0"></span>
+ <span class="index">01</span><span class="jump">↘</span>
+ <span class="label"><small>COSMIC FRONTIER</small><b>ASTEROID HOP</b></span>
+</a>
+<a class="world-tile" data-world="hell" href="#world-hell" data-highlight-game="games/hellfire/" aria-label="Go to INFERNAL REALMS and highlight HELLFIRE: ASHEN OATH">
+ <span class="art" style="--order:1"></span>
+ <span class="index">02</span><span class="jump">↘</span>
+ <span class="label"><small>INFERNAL REALMS</small><b>HELLFIRE</b></span>
+</a>
+<a class="world-tile" data-world="neon" href="#world-neon" data-highlight-game="games/neon-drift/" aria-label="Go to NEON DISTRICT and highlight NEON DRIFT">
+ <span class="art" style="--order:2"></span>
+ <span class="index">03</span><span class="jump">↘</span>
+ <span class="label"><small>NEON DISTRICT</small><b>NEON DRIFT</b></span>
+</a>
+<a class="world-tile" data-world="wild" href="#world-wild" data-highlight-game="games/abyssal/" aria-label="Go to WILD & UNTAMED and highlight ABYSSAL">
+ <span class="art" style="--order:3"></span>
+ <span class="index">04</span><span class="jump">↘</span>
+ <span class="label"><small>WILD & UNTAMED</small><b>ABYSSAL</b></span>
+</a>
+<a class="world-tile" data-world="legends" href="#world-legends" data-highlight-game="games/bladebound/" aria-label="Go to DARK LEGENDS and highlight BLADEBOUND">
+ <span class="art" style="--order:4"></span>
+ <span class="index">05</span><span class="jump">↘</span>
+ <span class="label"><small>DARK LEGENDS</small><b>BLADEBOUND</b></span>
+</a></div></div>
+</section>
   <section class="world-section" id="world-cosmic" data-world="cosmic" aria-labelledby="heading-cosmic">
     <div class="world-inner">
       <div class="world-heading">
@@ -75,17 +63,17 @@
         <a href="#worlds">↑ Lobby</a>
       </div>
       <div class="panorama" aria-hidden="true">
-        <img loading="lazy" src="assets/arcade/cosmic.webp" srcset="assets/arcade/cosmic-small.webp 1056w, assets/arcade/cosmic.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
-        <canvas width="1200" height="400"></canvas>
+        <noscript><img loading="lazy" src="assets/arcade/cosmic.webp" srcset="assets/arcade/cosmic-small.webp 1056w, assets/arcade/cosmic.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt=""></noscript><img class="deferred" data-src="assets/arcade/cosmic.webp" data-srcset="assets/arcade/cosmic-small.webp 1056w, assets/arcade/cosmic.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
+
       </div>
       <div class="game-grid">
         <a class="game-card" href="games/game-one/">
-          <img loading="lazy" src="assets/arcade/game-one.webp" alt="">
-          <div><small>COSMIC PLATFORMER</small><h3>ASTEROID HOP</h3><p>Leap between floating worlds, gather stardust and conquer the galaxy map.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/game-one.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/game-one.webp" alt="">
+          <div><small>COSMIC PLATFORMER</small><h3>ASTEROID HOP</h3><p>Leap between floating worlds, gather stardust and conquer the galaxy map.</p><strong>PLAY GAME →</strong></div>
         </a>
         <a class="game-card" href="games/game-two/">
-          <img loading="lazy" src="assets/arcade/game-two.webp" alt="">
-          <div><small>PIXEL SPACE SHOOTER</small><h3>ALIEN RUN: GEM RAID</h3><p>Blast the weirdos, steal their shiny things and make a dramatic escape.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/game-two.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/game-two.webp" alt="">
+          <div><small>PIXEL SPACE SHOOTER</small><h3>ALIEN RUN: GEM RAID</h3><p>Blast the weirdos, steal their shiny things and make a dramatic escape.</p><strong>PLAY GAME →</strong></div>
         </a>
       </div>
     </div>
@@ -97,17 +85,17 @@
         <a href="#worlds">↑ Lobby</a>
       </div>
       <div class="panorama" aria-hidden="true">
-        <img loading="lazy" src="assets/arcade/hell.webp" srcset="assets/arcade/hell-small.webp 1056w, assets/arcade/hell.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
-        <canvas width="1200" height="400"></canvas>
+        <noscript><img loading="lazy" src="assets/arcade/hell.webp" srcset="assets/arcade/hell-small.webp 1056w, assets/arcade/hell.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt=""></noscript><img class="deferred" data-src="assets/arcade/hell.webp" data-srcset="assets/arcade/hell-small.webp 1056w, assets/arcade/hell.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
+
       </div>
       <div class="game-grid">
         <a class="game-card" href="games/hellfire/">
-          <img loading="lazy" src="assets/arcade/hellfire.webp" alt="">
-          <div><small>DARK FANTASY ACTION RPG</small><h3>HELLFIRE: ASHEN OATH</h3><p>Descend into the Ashen Wastes. Carve through demons and gather relics.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/hellfire.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/hellfire.webp" alt="">
+          <div><small>DARK FANTASY ACTION RPG</small><h3>HELLFIRE: ASHEN OATH</h3><p>Descend into the Ashen Wastes. Carve through demons and gather relics.</p><strong>PLAY GAME →</strong></div>
         </a>
         <a class="game-card" href="games/dungeon-dice/">
-          <img loading="lazy" src="assets/arcade/dungeon-dice.webp" alt="">
-          <div><small>TURN-BASED ROGUELIKE</small><h3>DUNGEON DICE</h3><p>Roll your fate, choose your attack and outwit monsters room by room.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/dungeon-dice.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/dungeon-dice.webp" alt="">
+          <div><small>TURN-BASED ROGUELIKE</small><h3>DUNGEON DICE</h3><p>Roll your fate, choose your attack and outwit monsters room by room.</p><strong>PLAY GAME →</strong></div>
         </a>
       </div>
     </div>
@@ -119,17 +107,17 @@
         <a href="#worlds">↑ Lobby</a>
       </div>
       <div class="panorama" aria-hidden="true">
-        <img loading="lazy" src="assets/arcade/neon.webp" srcset="assets/arcade/neon-small.webp 1056w, assets/arcade/neon.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
-        <canvas width="1200" height="400"></canvas>
+        <noscript><img loading="lazy" src="assets/arcade/neon.webp" srcset="assets/arcade/neon-small.webp 1056w, assets/arcade/neon.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt=""></noscript><img class="deferred" data-src="assets/arcade/neon.webp" data-srcset="assets/arcade/neon-small.webp 1056w, assets/arcade/neon.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
+
       </div>
       <div class="game-grid">
         <a class="game-card" href="games/neon-drift/">
-          <img loading="lazy" src="assets/arcade/neon-drift.webp" alt="">
-          <div><small>ARCADE RACING</small><h3>NEON DRIFT</h3><p>Thread a supercar through an endless midnight highway. Dodge traffic and chase a high score.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/neon-drift.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/neon-drift.webp" alt="">
+          <div><small>ARCADE RACING</small><h3>NEON DRIFT</h3><p>Thread a supercar through an endless midnight highway. Dodge traffic and chase a high score.</p><strong>PLAY GAME →</strong></div>
         </a>
         <a class="game-card" href="games/cyber-ward/">
-          <img loading="lazy" src="assets/arcade/cyber-ward.webp" alt="">
-          <div><small>TOWER DEFENCE</small><h3>CYBER WARD</h3><p>Hold the data-core against rogue machines. Place turrets and stop every breach.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/cyber-ward.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/cyber-ward.webp" alt="">
+          <div><small>TOWER DEFENCE</small><h3>CYBER WARD</h3><p>Hold the data-core against rogue machines. Place turrets and stop every breach.</p><strong>PLAY GAME →</strong></div>
         </a>
       </div>
     </div>
@@ -141,21 +129,21 @@
         <a href="#worlds">↑ Lobby</a>
       </div>
       <div class="panorama" aria-hidden="true">
-        <img loading="lazy" src="assets/arcade/wild.webp" srcset="assets/arcade/wild-small.webp 1056w, assets/arcade/wild.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
-        <canvas width="1200" height="400"></canvas>
+        <noscript><img loading="lazy" src="assets/arcade/wild.webp" srcset="assets/arcade/wild-small.webp 1056w, assets/arcade/wild.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt=""></noscript><img class="deferred" data-src="assets/arcade/wild.webp" data-srcset="assets/arcade/wild-small.webp 1056w, assets/arcade/wild.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
+
       </div>
       <div class="game-grid">
         <a class="game-card" href="games/abyssal/">
-          <img loading="lazy" src="assets/arcade/abyssal.webp" alt="">
-          <div><small>DEEP SEA SURVIVAL</small><h3>ABYSSAL</h3><p>Dive into a glowing trench, collect pearls and evade what moves beneath the darkness.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/abyssal.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/abyssal.webp" alt="">
+          <div><small>DEEP SEA SURVIVAL</small><h3>ABYSSAL</h3><p>Dive into a glowing trench, collect pearls and evade what moves beneath the darkness.</p><strong>PLAY GAME →</strong></div>
         </a>
         <a class="game-card" href="games/sky-siege/">
-          <img loading="lazy" src="assets/arcade/sky-siege.webp" alt="">
-          <div><small>VERTICAL SHOOTER</small><h3>SKY SIEGE</h3><p>Pilot a sky-fighter through storm clouds and blast enemy squadrons.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/sky-siege.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/sky-siege.webp" alt="">
+          <div><small>VERTICAL SHOOTER</small><h3>SKY SIEGE</h3><p>Pilot a sky-fighter through storm clouds and blast enemy squadrons.</p><strong>PLAY GAME →</strong></div>
         </a>
         <a class="game-card" href="games/dust-and-lead/">
-          <img loading="lazy" src="assets/arcade/dust-and-lead.webp" alt="">
-          <div><small>WILD WEST DUEL</small><h3>DUST & LEAD</h3><p>A dusty showdown at high noon. Read the draw and survive the outlaw gang.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/dust-and-lead.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/dust-and-lead.webp" alt="">
+          <div><small>WILD WEST DUEL</small><h3>DUST & LEAD</h3><p>A dusty showdown at high noon. Read the draw and survive the outlaw gang.</p><strong>PLAY GAME →</strong></div>
         </a>
       </div>
     </div>
@@ -167,17 +155,17 @@
         <a href="#worlds">↑ Lobby</a>
       </div>
       <div class="panorama" aria-hidden="true">
-        <img loading="lazy" src="assets/arcade/legends.webp" srcset="assets/arcade/legends-small.webp 1056w, assets/arcade/legends.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
-        <canvas width="1200" height="400"></canvas>
+        <noscript><img loading="lazy" src="assets/arcade/legends.webp" srcset="assets/arcade/legends-small.webp 1056w, assets/arcade/legends.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt=""></noscript><img class="deferred" data-src="assets/arcade/legends.webp" data-srcset="assets/arcade/legends-small.webp 1056w, assets/arcade/legends.webp 2172w" sizes="(max-width: 600px) 130vw, 100vw" width="2172" height="724" alt="">
+
       </div>
       <div class="game-grid">
         <a class="game-card" href="games/bladebound/">
-          <img loading="lazy" src="assets/arcade/bladebound.webp" alt="">
-          <div><small>SAMURAI ARENA</small><h3>BLADEBOUND</h3><p>Face endless waves in a moonlit dojo. Time your strikes and master the blade.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/bladebound.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/bladebound.webp" alt="">
+          <div><small>SAMURAI ARENA</small><h3>BLADEBOUND</h3><p>Face endless waves in a moonlit dojo. Time your strikes and master the blade.</p><strong>PLAY GAME →</strong></div>
         </a>
         <a class="game-card" href="games/hollow-house/">
-          <img loading="lazy" src="assets/arcade/hollow-house.webp" alt="">
-          <div><small>HAUNTED MAZE</small><h3>HOLLOW HOUSE</h3><p>Find the keys in a shifting haunted manor. Escape before the lights go out.</p><strong>PLAY NOW ↗</strong></div>
+          <noscript><img loading="lazy" src="assets/arcade/hollow-house.webp" alt=""></noscript><img class="deferred" data-src="assets/arcade/hollow-house.webp" alt="">
+          <div><small>HAUNTED MAZE</small><h3>HOLLOW HOUSE</h3><p>Find the keys in a shifting haunted manor. Escape before the lights go out.</p><strong>PLAY GAME →</strong></div>
         </a>
       </div>
     </div>
@@ -188,5 +176,8 @@
   <p>An independent arcade of original games. Explore five worlds, chase high scores and play for free.</p>
   <a href="#worlds">↑ Back to the lobby</a>
 </footer>
+<dialog aria-labelledby="find"><form method="dialog"><h2 id="find">Find a game</h2><button aria-label="Close">✕</button></form>
+<input type="search" id="query" aria-label="Search titles, genres or worlds" placeholder="Search titles, genres or worlds" autocomplete="off" autofocus>
+<p role="status"></p><div id="results"></div></dialog>
 </body>
 </html>
