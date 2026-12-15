@@ -120,3 +120,165 @@ document.addEventListener('keydown', (e) => {
     search.click();
   }
 });
+
+// Use the catalog as the source of truth for titles and play destinations.
+function setupSpotlight() {
+  const hero = document.querySelector('.hero');
+  const reel = hero.querySelector('.reel');
+  const rotate = reel.querySelector('#rotate');
+  const play = hero.querySelector('.primary');
+  const status = hero.querySelector('.slide-status');
+  const captions = {
+    'game-one': hero.querySelector('.copy p').textContent,
+    'game-two': 'Raid crystal caches and leap across five alien worlds.',
+    hellfire: 'Defend the village and carve your path through the Ashen Wastes.',
+    'dungeon-dice': 'Roll the dice and outwit the monsters that guard the dungeon.',
+    'neon-drift': 'Chase six rivals through neon streets and drift to build boost.',
+    'cyber-ward': 'Build your defences and hold the core against a machine uprising.',
+    abyssal: 'Dive for pearls in the glow of a living ocean trench.',
+    'sky-siege': 'Break through enemy squadrons high above the storm.',
+    'dust-and-lead': 'Face the outlaw gang in a high noon showdown.',
+    bladebound: 'Master the blade in a moonlit arena of endless duels.',
+    'hollow-house': 'Follow the clues and escape the Wraith before the manor claims you.',
+  };
+  const slides = library.map(({ name, url }) => ({
+    name,
+    url,
+    id: new URL(url).pathname.split('/').filter(Boolean).pop(),
+  }));
+  let current = 0,
+    requested = 0,
+    revision = 0;
+  let visible = false,
+    paused = !motion,
+    timer,
+    preload,
+    enabled = motion;
+  const nextIndex = (n) => (n + slides.length) % slides.length;
+  const running = () =>
+    !paused &&
+    visible &&
+    !document.hidden &&
+    !dialog.open &&
+    !hero.querySelector('.actions').contains(document.activeElement);
+  function picture(i) {
+    const prefix = 'assets/spotlight/' + slides[i].id;
+    const frame = document.createElement('picture');
+    frame.dataset.game = slides[i].id;
+    const source = document.createElement('source');
+    source.media = '(max-width:650px)';
+    source.srcset = prefix + '-small.webp';
+    const image = new Image();
+    image.className = 'cover';
+    image.alt = '';
+    image.decoding = 'async';
+    frame.append(source, image);
+    image.src = prefix + '.webp';
+    return frame;
+  }
+  function schedule() {
+    clearTimeout(timer);
+    clearTimeout(preload);
+    if (!running()) return;
+    preload = setTimeout(() => {
+      // Just one neighbour. The initial page load only needs the astronaut.
+      if (running()) {
+        const image = new Image();
+        image.fetchPriority = 'low';
+        const next = slides[nextIndex(current + 1)].id;
+        image.src =
+          'assets/spotlight/' +
+          next +
+          (matchMedia('(max-width:650px)').matches ? '-small' : '') +
+          '.webp';
+      }
+    }, 6500);
+    timer = setTimeout(() => advance(1, false), 10000);
+  }
+  function sync() {
+    if (enabled !== motion) {
+      enabled = motion;
+      paused = !motion;
+    }
+    const stopped = paused;
+    rotate.title = stopped ? 'Play slideshow' : 'Pause slideshow';
+    rotate.setAttribute('aria-label', rotate.title);
+    rotate.classList.toggle('stopped', stopped);
+    rotate.querySelector('path').setAttribute('d', stopped ? 'M3 1L15 8 3 15Z' : 'M5 2v12M11 2v12');
+    schedule();
+  }
+  async function advance(direction, manual) {
+    clearTimeout(timer);
+    clearTimeout(preload);
+    const token = ++revision;
+    requested = nextIndex(requested + direction);
+    if (requested === current) {
+      schedule();
+      return;
+    }
+    // Decode before swapping. A late response must never replace a newer choice.
+    for (let n = 0; n < slides.length; n++) {
+      if (requested === current) break;
+      const frame = picture(requested);
+      try {
+        await frame.querySelector('img').decode();
+      } catch {
+        if (token !== revision) return;
+        requested = nextIndex(requested + direction);
+        continue;
+      }
+      if (token !== revision) return;
+      if (!manual && !running()) {
+        requested = current;
+        return;
+      }
+      current = requested;
+      const { name, url, id } = slides[current];
+      const label = name.split(':')[0];
+      const split = label.lastIndexOf(' ');
+      const accent = document.createElement('em');
+      accent.textContent = label.slice(split + 1);
+      hero.querySelector('h1').replaceChildren(label.slice(0, split + 1), accent);
+      hero.querySelector('.copy p').textContent = captions[id];
+      play.href = url;
+      play.setAttribute('aria-label', 'Play ' + name);
+      reel.querySelector('b').textContent = String(current + 1).padStart(2, '0');
+      const previous = hero.querySelector('picture');
+      previous.replaceWith(frame);
+      if (motion && !preference.matches) {
+        frame.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: 320, easing: 'ease-out' });
+      }
+      if (manual) status.textContent = name + ', ' + (current + 1) + ' of ' + slides.length;
+      schedule();
+      return;
+    }
+    if (manual) status.textContent = 'No other artwork available right now.';
+    schedule();
+  }
+  reel.querySelector('#prev-slide').onclick = () => advance(-1, true);
+  reel.querySelector('#next-slide').onclick = () => advance(1, true);
+  rotate.onclick = () => {
+    paused = !paused;
+    sync();
+  };
+  hero.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    advance(e.key === 'ArrowLeft' ? -1 : 1, true);
+  });
+  hero.querySelector('.actions').addEventListener('focusin', schedule);
+  hero.querySelector('.actions').addEventListener('focusout', () => queueMicrotask(schedule));
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+  }).observe(hero);
+  new MutationObserver(schedule).observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  new MutationObserver(sync).observe(toggle, {
+    attributes: true,
+    attributeFilter: ['aria-pressed'],
+  });
+  document.addEventListener('visibilitychange', schedule);
+  reel.hidden = false;
+  sync();
+}
+setupSpotlight();

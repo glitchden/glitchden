@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#080713">
   <meta name="description" content="Play eleven original GlitchDen arcade games across five cinematic worlds.">
   <title>GlitchDen — Arcade</title>
-  <link rel="stylesheet" href="style.css?v=13">
+  <link rel="stylesheet" href="style.css?v=14">
   <link rel="stylesheet" href="cinema.css?v=10">
-  <script defer src="script.js?v=10"></script>
+  <script defer src="script.js?v=14"></script>
 </head>
 <body>
 <a class="skip" href="#explore">Skip to worlds</a>
@@ -21,14 +21,21 @@
 </header>
 <main>
 <section id="worlds" aria-label="Arcade lobby">
-<div class="hero">
-<picture><source media="(max-width:650px)" srcset="assets/arcade/orbit-phone.webp"><img class="cover" fetchpriority="high" alt="" src="assets/arcade/orbit.webp"></picture>
+<div class="hero" role="region" aria-roledescription="carousel" aria-label="Arcade spotlight">
+<picture><source media="(max-width:650px)" srcset="assets/spotlight/game-one-small.webp"><img class="cover" fetchpriority="high" alt="" src="assets/spotlight/game-one.webp"></picture>
 <div class="copy">
 <small class="eyebrow">ARCADE SPOTLIGHT</small>
-<h1>ASTEROID<br><em>HOP</em></h1>
-<p>Launch across crumbling asteroids and chart your own path through the galaxy.</p>
+<h1>ASTEROID <em>HOP</em></h1>
+<p>Leap between asteroids and chart your path through the galaxy.</p>
 <div class="actions"><a class="primary" href="games/game-one/" aria-label="Play Asteroid Hop">▶ &nbsp; Play now</a><a href="#explore">Explore worlds ↓</a></div>
 </div>
+<div class="reel" hidden>
+<button type="button" id="prev-slide" aria-label="Previous game" title="Previous game"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M13 3 6 10l7 7"/></svg></button>
+<span class="position"><b>01</b> / 11</span>
+<button type="button" id="next-slide" aria-label="Next game" title="Next game"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 3 7 7-7 7"/></svg></button>
+<button type="button" id="rotate" aria-label="Pause slideshow" title="Pause slideshow"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2v12M11 2v12"/></svg></button>
+</div>
+<span class="slide-status" role="status"></span>
 </div>
 <div id="explore"><div class="heading"><h2>Explore worlds</h2><span>05 WORLDS &nbsp; / &nbsp; 11 GAMES</span></div>
 <div class="selector-frame"><a class="world-tile" data-world="cosmic" href="#world-cosmic" data-highlight-game="games/game-one/" aria-label="Go to COSMIC FRONTIER and highlight ASTEROID HOP">
