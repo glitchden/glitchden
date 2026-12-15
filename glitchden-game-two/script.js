@@ -184,39 +184,41 @@ function perched(c,t,p,bg,dragon,fire) {
   }
 }
 // Coordinates measured on the side view normalized to 630 x 189.
-// Source tire bottoms at y=183. Painted decks at 442, 532 and 689
-// in the 724px plate share the same crop and transform as the traffic.
+// The parked coupe is part of the plate. Trace its hood in source coordinates
+// so cars pass behind it as they enter and leave the harbor crossing.
+const bridgeMask = new Path2D('M852 452 Q912 464 942 498 L954 525 H2172 V430 H852Z');
 const traffic = [
-  // contact, width, speed, starting distance, direction, hue
-  [305,49,71,404,1,154], [305,49,71,1055,1,0], [305,49,71,1260,1,60],
-  [367,106,147,336,-1,-75], [367,106,147,1096,-1,0],
-  [476,236,341,495,1,0], [476,236,341,1363,1,-99]
+  // Width, speed, phase, direction, hue. Draw the farther lane first.
+  [42,77,110,1,-62], [42,77,390,1,22], [42,77,710,1,0],
+  [53,94,120,-1,0], [53,94,482,-1,-86], [53,94,675,-1,95]
 ];
 function race(c,t,p,bg,car) {
- for(const [road,w,speed,start,direction,hue] of traffic){
- const k=w/630;
- const distance=t*speed+start;
- const x=distance%(1500+w)-w;
  c.save();
- c.translate(direction===1?x:1500-x,road);
- c.scale(direction*k,k);
- glow(c,315,-3,364,22,'#05010c');
- glow(c,604,-64,236,17,'#c6fcff');
- glow(c,-46,-98,224,14,'#ff156e');
- if (road===476) {
-   c.save();c.scale(1,-.48);c.globalAlpha=.24;c.drawImage(car,0,-183,630,189);c.restore();
- }
- if(hue)c.filter='hue-rotate('+hue+'deg)';
- c.drawImage(car,0,-183,630,189);
- c.filter='none';
- if (road<476) {
-   glow(c,586,-63,112,36,'#bcfaff');
-   glow(c,51,-99,95,32,'#ff2456');
+ c.scale(1500/2172,500/724);
+ c.clip(bridgeMask);
+ c.scale(2172/1500,724/500);
+ for(const [w,speed,start,direction,hue] of traffic){
+   const k=w/630;
+   const distance=t*speed+start;
+   const x=distance%990;
+   const left=direction===1?585+x:1550-x;
+   // Deck rises slightly toward the left. Follow its slope at both axles.
+   const slope=5/1228;
+   const road=(direction===1?347:352)+(left-650)*slope;
+   c.save();
+   c.translate(left,road);
+   c.rotate(Math.atan(slope));
+   c.scale(direction*k,k);
+   glow(c,315,-3,364,22,'#05010c');
+   if(hue)c.filter='hue-rotate('+hue+'deg)';
+   c.drawImage(car,0,-183,630,189);
+   c.filter='none';
+   glow(c,586,-63,132,38,'#bcfaff');
+   glow(c,51,-99,104,32,'#ff2456');
    c.fillStyle='#eeffff';
    c.fillRect(553,-75,42,11);
    c.fillStyle='#ff4779';
    c.fillRect(38,-111,41,12);
- }
  for(const hub of [132,494]){
  glow(c,hub,0,75,7,'#030310');
  c.save();c.translate(hub,-54);
@@ -232,11 +234,7 @@ function race(c,t,p,bg,car) {
  }
  c.restore()
  }
- c.fillStyle='#bcdfff70';
- for(let i=0;i<120;i++){
- const y=(i*79+t*(620+i%5*60))%500;
- c.fillRect((i*117+1500-y*.09)%1500,y,1,14);
- }
+ c.restore();
 }
 function jungle(c,t,p,bg,bird,macaws) {
   // A narrow feathered swath of near foliage sways independently of the cliffs.

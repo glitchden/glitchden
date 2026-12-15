@@ -34,5 +34,8 @@ h3 { font-size:clamp(22px,1.9vw,32px); margin-top:7px }
 @media(max-width:600px) {
   .panorama { aspect-ratio:2.35 }
   .panorama img,.panorama canvas { width:127.66%; left:-13.83% }
+  /* Keep the coupe's rear bumper and the skyline inside the phone crop. */
+  [data-world=neon] .panorama { aspect-ratio:2.7 }
+  [data-world=neon] .panorama :is(img,canvas) { width:111.111%; left:-3% }
   [data-world=hell] .panorama :is(img,canvas) { left:-19% }
 }
