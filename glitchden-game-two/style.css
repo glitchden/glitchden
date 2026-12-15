@@ -530,3 +530,27 @@ input {
     font-size: 11px;
   }
 }
+
+/* Keep the spotlight centred independently of the panorama crop. */
+.hero { justify-content: center; }
+.hero .copy { text-align:center; width:100%; max-width:none }
+.hero .eyebrow, .hero .actions { justify-content:center }
+.hero .copy p { margin-inline:auto }
+.hero h1 { margin-inline:0; text-shadow:0 4px 30px #050717c4 }
+@media (min-width:651px) {
+  .hero:after {
+    background:linear-gradient(0deg,#090a10,transparent 23%),
+      radial-gradient(ellipse 34% 86% at 50% 60%,#040619d9,transparent),
+      linear-gradient(90deg,#08091245,transparent);
+  }
+  .hero .cover {width:100%; object-position:50% 30%; left:clamp(0px, 190px - 6vw, 7vw)}
+  .hero picture::after {content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#080910 7%,transparent 23%)}
+  .hero .copy p {max-width: min(410px, 64vw)}
+}
+@media (max-width:650px){
+  .hero:after {background:linear-gradient(0deg,#090a10 3%,#090a10e8 32%,transparent 78%)}
+}
+@media (max-height:625px) and (min-width:651px){
+  .hero h1 {font-size:min(8vw,72px)}
+  .hero .actions {margin-top:12px}
+}
