@@ -48,3 +48,9 @@ Each card opened its expected URL and rendered a canvas. The test clicked Start 
 |games/dust-and-lead/|Pass|Pass|
 |games/bladebound/|Pass|Pass|
 |games/hollow-house/|Pass|Pass|
+
+## Production verification
+
+[PR 3](https://github.com/glitchden/glitchden/pull/3) merged as [2fff506](https://github.com/glitchden/glitchden/commit/2fff50607173808461d49522f21984999dc57a8c). Its tree 294a3e1 matched the tested branch. Cloudflare [build 334be236-95b6-4f73-bace-10b011676d88](https://dash.cloudflare.com/e2e0999c0b8cf0194abcfb88bb9b1739/workers/services/view/delicate-pond-8134/production/builds/334be236-95b6-4f73-bace-10b011676d88) succeeded with Worker version `b6bbded9-a552-42f5-bb62-b6270963ba54`.
+
+The public homepage matched the local SHA-256. Repeated the wheel and swipe traversals against the public URL with identical scroll results. All five portal/highlight checks and all eleven game launches passed at both viewport sizes. Offscreen scene clocks stopped on lobby return. The same short sampling on production gave 57–60 updates/s desktop, 59–61 on emulated touch and zero under reduced motion. The browser requested a missing favicon (HTTP 404). The follow-up adds the lobby icon at `glitchden-game-two/favicon.ico`. See issue 2 for the final rollout.
