@@ -134,3 +134,37 @@ footer{position:relative;z-index:2;display:flex;align-items:center;justify-conte
 .world-legends .world-canvas{mix-blend-mode:screen;filter:saturate(.85) contrast(1.2)}
 @media(max-width:760px){.world-section{min-height:0;padding-top:70px;padding-bottom:85px}.world-inner{position:relative;top:auto}.world-heading{display:block}.world-description{margin-top:14px}.game-card.is-highlighted{transform:none}.game-card.is-highlighted:after{font-size:8px}}
 @media(prefers-reduced-motion:reduce){.game-card.is-highlighted{transform:none}}
+
+
+/* CINEMATIC ART PASS — illustrated world plates with layered motion */
+.world-section{background-repeat:no-repeat;background-size:cover;background-position:center;background-attachment:fixed}
+.world-cosmic{background-image:linear-gradient(90deg,rgba(2,8,20,.5),rgba(2,8,20,.12) 48%,rgba(2,8,20,.42)),url("assets/world-cosmic.svg")}
+.world-hell{background-image:linear-gradient(90deg,rgba(22,5,8,.54),rgba(22,5,8,.14) 48%,rgba(22,5,8,.48)),url("assets/world-infernal.svg")}
+.world-neon{background-image:linear-gradient(90deg,rgba(3,8,22,.54),rgba(3,8,22,.14) 48%,rgba(3,8,22,.5)),url("assets/world-neon.svg")}
+.world-wild{background-image:linear-gradient(90deg,rgba(2,18,23,.5),rgba(2,18,23,.12) 48%,rgba(2,18,23,.44)),url("assets/world-wild.svg")}
+.world-legends{background-image:linear-gradient(90deg,rgba(10,7,20,.54),rgba(10,7,20,.14) 48%,rgba(10,7,20,.5)),url("assets/world-legends.svg")}
+.world-canvas{opacity:.64;mix-blend-mode:screen;filter:saturate(1.22) contrast(1.1)}
+.world-section:before{background:linear-gradient(90deg,rgba(4,4,12,.6),rgba(4,4,12,.18) 48%,rgba(4,4,12,.48)),linear-gradient(180deg,rgba(4,4,12,.08),transparent 28%,rgba(4,4,12,.58))}
+.world-section:after{opacity:.22;background:radial-gradient(ellipse at 65% 38%,transparent 8%,rgba(3,3,9,.38) 88%)}
+.world-cosmic .world-canvas{mix-blend-mode:screen;opacity:.78}
+.world-hell .world-canvas{mix-blend-mode:screen;opacity:.76;filter:saturate(1.65) contrast(1.18)}
+.world-neon .world-canvas{mix-blend-mode:screen;opacity:.72;filter:saturate(1.8) contrast(1.15)}
+.world-wild .world-canvas{mix-blend-mode:screen;opacity:.52;filter:saturate(1.25) contrast(1.12)}
+.world-legends .world-canvas{mix-blend-mode:screen;opacity:.68;filter:saturate(.9) contrast(1.2)}
+.tile-preview{background-size:cover;background-position:center}
+.tile-cosmic .tile-preview{background-image:linear-gradient(180deg,rgba(4,9,22,.08),rgba(4,9,22,.45)),url("assets/world-cosmic.svg")}
+.tile-hell .tile-preview{background-image:linear-gradient(180deg,rgba(20,4,6,.1),rgba(20,4,6,.48)),url("assets/world-infernal.svg")}
+.tile-neon .tile-preview{background-image:linear-gradient(180deg,rgba(3,8,22,.1),rgba(3,8,22,.5)),url("assets/world-neon.svg")}
+.tile-wild .tile-preview{background-image:linear-gradient(180deg,rgba(3,18,22,.08),rgba(3,18,22,.48)),url("assets/world-wild.svg")}
+.tile-legends .tile-preview{background-image:linear-gradient(180deg,rgba(9,6,20,.1),rgba(9,6,20,.5)),url("assets/world-legends.svg")}
+.tile-preview:before{opacity:.08}
+.preview-object,.preview-orbit,.preview-landscape{opacity:.3}
+.world-section{animation:worldAtmosphere 24s ease-in-out infinite alternate}
+.world-hell{animation-duration:17s}
+.world-neon{animation-duration:12s}
+.world-wild{animation-duration:30s}
+.world-legends{animation-duration:36s}
+@keyframes worldAtmosphere{from{background-position:center,center}to{background-position:center,calc(50% + 20px)}}
+.world-section .world-heading,.world-section .game-grid{filter:drop-shadow(0 6px 24px rgba(0,0,0,.28))}
+@media(max-width:760px){.world-section{background-attachment:scroll;background-position:center;background-size:auto 100%;animation:none}.world-canvas{opacity:.42}.world-cosmic .world-canvas,.world-hell .world-canvas,.world-neon .world-canvas,.world-wild .world-canvas,.world-legends .world-canvas{opacity:.42}}
+@media(prefers-reduced-motion:reduce){.world-section{animation:none!important}.world-section *{scroll-behavior:auto!important}}
