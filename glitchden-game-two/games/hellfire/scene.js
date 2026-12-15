@@ -2,7 +2,7 @@
 const ctx = field.getContext('2d'),
   pi = Math.PI;
 let g = ctx;
-const pos = (p) => [500 + (p.x - p.y) * 0.6, 326 + (p.x + p.y) * 0.34];
+const pos = (p) => [(stage ? 0 : 500) - camera() + (p.x - p.y) * 0.6, 326 + (p.x + p.y) * 0.34];
 function rect(x, y, w, h, color) {
   g.fillStyle = color;
   g.fillRect(x, y, w, h);
@@ -131,14 +131,14 @@ function actor(e) {
       ? '#dcffd5'
       : boss
         ? '#ed582b'
-        : ['#93ac69', '#70c3b1', '#dd8550'][stage];
+        : ['#93ac69', '#70c3b1', '#dd8550', '#baddff', '#f4bd6d'][stage];
   const mail = player
     ? s.gear[2] != null
       ? '#e0bd75'
       : '#b4b5cc'
     : ally
       ? '#93d598'
-      : ['#4e5235', '#416574', '#802928'][stage];
+      : ['#4e5235', '#416574', '#802928', '#566bae', '#734124'][stage];
   if (!player && !ally) {
     if (stage === 1) light(x, y - 28, 48, '#20ffdb55');
     if (stage === 2) light(x, y - 28, boss ? 110 : 42, '#ff360067');
@@ -214,9 +214,13 @@ function actor(e) {
   }
 }
 function draw() {
-  if (!ground) scenery();
-  g.drawImage(ground, 0, 0);
-  const color = ['#ff953a', '#64f4db', '#ff4729'][stage];
+  if (stage) paintRoad();
+  else {
+    if (!ground) scenery();
+    g.drawImage(ground, 0, 0);
+    if (s.cleared) villagers();
+  }
+  const color = ['#ff953a', '#64f4db', '#ff4729', '#84ddff', '#f1bc62'][stage];
   for (let i = 0; i < 56; i++)
     rect((i * 217 + time * 9) % 1000, 580 - ((i * 139 + time * 25) % 580), 2, 3, color + '8a');
   if (!s.items.length) {
@@ -258,18 +262,8 @@ function draw() {
   rect(0, 0, 1000, 66, '#090812dd');
   text(names[stage], 500, 27, '#ffcd8d', 25);
   text(
-    !s.items.length
-      ? 'Claim the fallen guard’s blade'
-      : !active
-        ? 'Village safe · Travel by waystone'
-        : s.wave === 3
-          ? 'Ash Regent · Evade the red circle'
-          : 'Wave ' +
-            (s.wave + 1) +
-            ' / 3   ·   ' +
-            foes.length +
-            ' ' +
-            ['zombies', 'wraiths', 'fiends'][stage],
+    s.items.length ? objective() : 'Claim the fallen guard’s blade',
+
     500,
     54,
   );
