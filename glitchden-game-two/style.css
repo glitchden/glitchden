@@ -242,15 +242,7 @@ dialog p {
   border: 1px solid #ffffff26;
   background: #191a26;
 }
-.art {
-  background: url(assets/arcade/portals.webp) calc(var(--order) * 25%) center / 500% 100% no-repeat;
-  width: max(100%, 34svh);
-  height: max(100%, 16vw);
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  aspect-ratio: 360/256;
-}
+
 .world-tile:after {
   content: '';
   background: linear-gradient(0deg, #060710 0%, #050610a8 21%, transparent 65%, #05051060);
@@ -347,10 +339,6 @@ input {
   .world-tile {
     height: 19vw;
   }
-  .art {
-    width: 27vw;
-    height: 19.2vw;
-  }
   .label small {
     letter-spacing: 0;
   }
@@ -420,17 +408,11 @@ input {
   .world-tile {
     height: 33vw;
   }
-  .art {
-    height: 34vw;
-    width: 48vw;
-  }
+
   .world-tile:last-child {
     grid-column: 1/-1;
   }
-  .world-tile:last-child .art {
-    width: 100%;
-    height: 64vw;
-  }
+
   .label b {
     font-size: 16px;
   }
@@ -449,10 +431,6 @@ input {
 }
 .world-tile {
   container-type: size;
-}
-.art {
-  width: max(100cqw, 141cqh);
-  height: max(100cqh, 71.111cqw);
 }
 .label,
 .copy p,
@@ -670,4 +648,83 @@ input {
 }
 .reel button:not(#rotate):hover {
   border-color: var(--lime);
+}
+
+/* Portrait key art and independent alternate landscape compositions. */
+.world-tile {
+  --portrait: url(assets/arcade/coversA.webp);
+  --wide: url(assets/arcade/wideA.webp);
+  --panels: 300%;
+  --offset: 0%;
+  height: min(26svh, 22vw, 318px);
+  min-height: 155px;
+}
+.world-tile[data-world='hell'] {
+  --offset: 50%;
+}
+.world-tile[data-world='neon'] {
+  --offset: 100%;
+}
+.world-tile:is([data-world='wild'], [data-world='legends']) {
+  --panels: 200%;
+  --portrait: url(assets/arcade/coversB.webp);
+  --wide: url(assets/arcade/wideB.webp);
+}
+.world-tile[data-world='legends'] {
+  --offset: 100%;
+}
+.world-tile .art {
+  inset: 0 auto auto 50%;
+  width: 101%;
+  height: 100%;
+  transform: translateX(-50%);
+  background: var(--portrait) var(--offset) center / var(--panels) 100% no-repeat;
+}
+.world-tile:after {
+  background: linear-gradient(0deg, #060710 0%, #050610d4 13%, transparent 33%, transparent 83%, #05051088);
+}
+.world-tile .label {
+  bottom: 6%;
+}
+@container (min-aspect-ratio: 9/10) {
+  .world-tile .art {
+    width: max(101cqw, 150cqh);
+    height: 101%;
+    top: -6.5%;
+    background: var(--wide) center var(--offset) / 100% var(--panels) no-repeat;
+  }
+  .world-tile:is([data-world='legends'], [data-world='wild']) .art {
+    width: max(101cqw, 183cqh);
+  }
+  .world-tile .label {
+    bottom: 4%;
+  }
+}
+@media (max-width: 1000px) {
+  .world-tile {
+    height: 22vw;
+  }
+}
+@media (max-width: 650px) {
+  .world-tile {
+    height: 57vw;
+  }
+  .world-tile:last-child {
+    height: 58vw;
+  }
+  .world-tile:last-child .label {
+    left: 4%;
+    bottom: 8%;
+  }
+}
+
+@container (min-aspect-ratio: 9/10) and (max-aspect-ratio: 8/5) {
+  .world-tile[data-world='wild'] .art {
+    left: 55%;
+  }
+}
+@container (min-aspect-ratio: 9/10) {
+  .world-tile .art {
+    mask-image: linear-gradient(#000 0% 83%, transparent 99%);
+  }
 }

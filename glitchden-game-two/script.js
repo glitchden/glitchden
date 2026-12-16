@@ -7,9 +7,7 @@ function highlightPortal() {
   clearTimeout(highlightTimer);
   document.querySelector('.is-highlighted')?.classList.remove('is-highlighted');
   if (!tile) return;
-  const card = document.querySelector(
-    tile.hash + ' .game-card[href="' + tile.dataset.highlightGame + '"]',
-  );
+  const card = document.querySelector(tile.hash + ' .game-card[href="' + tile.dataset.highlightGame + '"]');
   if (!card) return;
   card.classList.add('is-highlighted');
   highlightTimer = setTimeout(() => card.classList.remove('is-highlighted'), 8000);
@@ -67,7 +65,13 @@ const visible = new IntersectionObserver(
       if (img.dataset.srcset) img.srcset = img.dataset.srcset;
       img.src = img.dataset.src;
       if (box.classList.contains('panorama')) {
-        runtime ??= import('./scenes.js?v=10');
+        runtime ??= new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.onload = () => resolve(window.denScenes);
+          s.onerror = reject;
+          s.src = './scenes.js?v=18';
+          document.head.append(s);
+        });
         runtime.then((m) => m.mount(box, img)).catch(() => box.classList.add('static'));
       }
     }
@@ -187,10 +191,7 @@ function setupSpotlight() {
         image.fetchPriority = 'low';
         const next = slides[nextIndex(current + 1)].id;
         image.src =
-          'assets/spotlight/' +
-          next +
-          (matchMedia('(max-width:650px)').matches ? '-small' : '') +
-          '.webp';
+          'assets/spotlight/' + next + (matchMedia('(max-width:650px)').matches ? '-small' : '') + '.webp';
       }
     }, 6500);
     timer = setTimeout(() => advance(1, false), 10000);
@@ -282,3 +283,13 @@ function setupSpotlight() {
   sync();
 }
 setupSpotlight();
+
+// Directory indexes are unavailable when opening the preview directly from disk.
+if (location.protocol === 'file:')
+  document.addEventListener('click', (event) => {
+    const link = event.target.closest('a');
+    if (link && link.href.includes('/games/') && link.href.endsWith('/')) {
+      event.preventDefault();
+      location.assign(link.href + 'index.html');
+    }
+  });
