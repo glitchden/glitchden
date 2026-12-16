@@ -127,7 +127,9 @@ function choose(hard) {
   card(
     "Choose a starting relic",
     hard ? "Dread <em>mode</em>" : "Choose <em>your path</em>",
-    (hard ? "Enemies deal 2 more damage and gain 25% health. " : "") +
+    (hard
+      ? "Foes gain 25% health and +4 to +8 damage by floor. Guardians purge curses after every second turn. "
+      : "") +
       (s
         ? "Choosing a path replaces the saved descent."
         : "You carry one relic into the crypt. Find more after battles."),
@@ -205,7 +207,10 @@ function shake() {
 function intent() {
   const [, , pattern, move] = foes[s.id];
   const phase = s.turn % 3;
-  let value = pattern[phase] + (boss() ? 0 : floor() * 2) + (s.hard ? 2 : 0);
+  let value =
+    pattern[phase] +
+    (boss() ? 0 : floor() * 2) +
+    (s.hard ? 4 + 2 * floor() : 0);
   const rage = s.id === "dragon" && s.enemy <= s.total / 2;
   if (rage) value += 3;
   let extra = "";
@@ -215,7 +220,9 @@ function intent() {
   if (s.id === "weaver" && phase === 1) extra = "Lose a reroll next turn";
   if (rage) extra = "Enraged +3 included";
   const effective = Math.max(0, s.ward - (extra === "Breaks 3 ward" ? 3 : 0));
-  return { value, move, extra, damage: Math.max(0, value - effective) };
+  const purge = s.hard && boss() && s.turn % 2 === 1;
+  if (purge) extra += (extra ? " · " : "") + "Purge after tick";
+  return { value, move, extra, purge, damage: Math.max(0, value - effective) };
 }
 function combo() {
   const v = pick.map((i) => s.dice[i]),
@@ -403,7 +410,7 @@ function endTurn() {
     c.left--;
   }
   s.enemy -= burn;
-  s.curses = s.curses.filter((c) => c.left);
+  s.curses = a.purge ? [] : s.curses.filter((c) => c.left);
   s.turns++;
   if (s.enemy <= 0) return victory();
   s.hp = Math.max(0, s.hp - a.damage);

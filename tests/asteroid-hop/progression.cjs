@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(base);
-  await page.locator('a[href="games/game-one/"]').click();
+  await page.locator('.game-card[href="games/game-one/"]').click();
   await page.waitForURL('**/games/game-one/');
   await page.evaluate(() => loaded.then(() => true));
   await page.screenshot({ path: 'hop-small.jpg' });

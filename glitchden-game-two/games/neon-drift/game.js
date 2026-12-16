@@ -100,6 +100,7 @@ function garage(i = track) {
         .join("") +
       "</div><p>" +
       course[5] +
+      (track ? " · Drift through bends to charge boost" : "") +
       "　·　" +
       ((2 * L) / 1000).toFixed(1) +
       " km" +
@@ -265,6 +266,7 @@ function update(dt) {
     const target =
       51 +
       track * 4 +
+      (r.i === 6 ? [0, 6, 7][track] : 0) +
       r.i * 1.36 -
       4 * Math.abs(curve(r.z)) +
       Math.sin(timer * 0.65 + r.i) * 2;

@@ -115,7 +115,7 @@ function pause() {
     alien ? "Signal <em>held</em>" : "Time <em>stands still</em>",
     instructions(),
     [
-      ["resume", "Resume", play],
+      ["resume", !alien && full ? "Return to map" : "Resume", play],
       ["retry", "Restart area", () => begin(level)],
       ["home", "Title", home],
     ],
@@ -158,4 +158,3 @@ for (const id of ["sound", "atlas"]) {
     if (!menu.innerHTML) canvas.focus({ preventScroll: true });
   });
 }
-

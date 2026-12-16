@@ -59,7 +59,7 @@ const specs = [
     "Fast single fire",
     "Burst",
     "Twins",
-    "Triple impact",
+    "Heavy burst · ×2",
     "Two targets",
   ],
   [
@@ -585,7 +585,7 @@ function power(t) {
     specs[t.id][5] *
     damage *
     [0, 1, 1.78, 2.38][t.level] *
-    (t.id === 0 && t.branch === 0 ? 3 : 1)
+    (t.id === 0 && t.branch === 0 ? 2 : 1)
   );
 }
 function fire(t) {

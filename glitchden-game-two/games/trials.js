@@ -166,7 +166,7 @@ function fresh() {
   motes.length = 0;
   say("");
 }
-function finish(win, title, desc) {
+function finish(win, title, desc, retry = start) {
   record.best = Math.max(score, record.best);
   if (win) record.clears++;
   save(art + ".v1", record);
@@ -180,7 +180,7 @@ function finish(win, title, desc) {
     title,
     desc,
     [
-      ["retry", "Play again", start],
+      ["retry", "Play again", retry],
       ["home", "Title", home],
     ],
   );

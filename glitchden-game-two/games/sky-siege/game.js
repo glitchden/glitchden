@@ -62,7 +62,7 @@ function sector() {
   p.y = 590;
   p.shield = 2;
   resume();
-  say(zones[level] + "\nDrag to fly · auto-fire", 1.5);
+  say(zones[level] + "\nDrag to fly · guard cyan core", 1.5);
 }
 function upgrade() {
   if (level === 2) {
@@ -96,7 +96,7 @@ function upgrade() {
       ],
       [
         "armor",
-        "Hull · +2 max and repair",
+        "Hull · +2 max, repair and longer shield",
         () => {
           p.max += 2;
           p.hp = p.max;
@@ -115,7 +115,7 @@ function advance() {
 function act(id) {
   if (id === "pulse" && p.pulse) {
     p.pulse--;
-    p.shield = 1.6;
+    p.shield = Math.max(p.shield, 1.6);
     bolts = bolts.filter((b) => !b.bad);
     for (let a of targets) a.hp -= a.boss ? 12 : 3;
     tone(730, 0.4, 70);
@@ -155,7 +155,12 @@ function spawn() {
       cd: 2,
       volley: 0,
     });
-    say(chiefs[level], 1.6);
+    say(
+      level === 0
+        ? "Flagship · Kestrel\nDodge the fan or pulse"
+        : chiefs[level],
+      1.6,
+    );
     return;
   }
   let count = 4 + (wave % 3);
@@ -179,7 +184,7 @@ function hurt() {
   if (p.shield > 0) return;
   p.hp--;
   chain = 0;
-  p.shield = 1.45;
+  p.shield = 1.45 + (p.max - 5) * 0.35;
   tone(150, 0.25, 40, "triangle");
   sparks(p.x, p.y, "#f85");
 }
@@ -203,7 +208,7 @@ function step(dt) {
   p.x = clamp(p.x + dx * speed, 20, 460);
   p.y = clamp(p.y + dy * speed, 80, 658);
   if (p.cd <= 0) {
-    p.cd = 0.135 - 0.022 * p.rate;
+    p.cd = 0.135 / (1 + 0.8 * p.rate);
     for (let i = -1 - p.guns; i <= 1 + p.guns; i++) {
       if (!i) continue;
       bolts.push({
@@ -216,6 +221,7 @@ function step(dt) {
   }
   if (phase === "raid" && (next -= dt) <= 0) spawn();
   for (let a of targets) {
+    if (a.hp <= 0) continue;
     a.time += dt;
     if (a.boss) {
       a.x =
@@ -430,7 +436,9 @@ function paint() {
     label(d.repair ? "✚" : "◆", d.x, d.y, 26, d.repair ? "#81ffaf" : "#ffda68");
   jet(p.x, p.y, 1, false);
   if (p.shield > 0) oval(p.x, p.y, 33, 33, "#88ffff55");
-  oval(p.x, p.y, 5, 5, "white");
+  oval(p.x, p.y, 7, 7, "#041326");
+  oval(p.x, p.y, 5, 5, "#67ffff");
+  oval(p.x, p.y, 3, 3, "white");
   for (let b of bolts)
     if (b.bad) {
       oval(b.x, b.y, 8, 8, "#c41832");
