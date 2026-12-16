@@ -89,6 +89,23 @@ function home() {
     ],
   );
 }
+function claimModule(i) {
+  const claim = (k) => {
+    progress.perks[i] = k;
+    save("gemraid.1", progress);
+    map();
+  };
+  card(
+    zones[i][0],
+    "Suit <em>module</em>",
+    "This upgrade applies to every later world.",
+    [
+      ["fast", "Rapid fire", () => claim("fast")],
+      ["shell", "Shield", () => claim("shell")],
+      ["maps", "Back", map],
+    ],
+  );
+}
 function map() {
   card(
     "Recovered signals",
@@ -101,7 +118,22 @@ function map() {
         r[0] + "<span>" + (progress.best[i] || "Uncleared") + "</span>",
         () => begin(i),
       ])
-      .concat([["home", "Back", home]]),
+      .concat(
+        zones
+          .slice(0, progress.open)
+          .flatMap((zone, i) =>
+            progress.perks[i]
+              ? []
+              : [
+                  [
+                    "claim" + i,
+                    "Claim module · " + zone[0],
+                    () => claimModule(i),
+                  ],
+                ],
+          ),
+        [["home", "Back", home]],
+      ),
   );
 }
 function begin(i) {

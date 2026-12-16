@@ -56,7 +56,11 @@ function brief() {
   tilt = 0;
   pattern = [];
   screen(
-    "Wanted · " + (rival + 1) + " / 4 · $" + (rival + 1) * 250,
+    (slow ? "Relaxed" : "Standard") +
+      " · Wanted · " +
+      (rival + 1) +
+      " / 4 · $" +
+      (rival + 1) * 250,
     gang[rival],
     tells[rival] +
       " " +
@@ -81,7 +85,11 @@ function round() {
   refresh();
 }
 function refresh() {
-  hud("♥ " + hp + " / 3", gang[rival] + " · " + wins + "/2", "$" + score);
+  hud(
+    "♥ " + hp + (slow ? " · Relaxed" : " / 3"),
+    gang[rival] + " · " + wins + "/2",
+    "$" + score,
+  );
 }
 function act(id) {
   if (!["draw", "left", "mid", "right"].includes(id) || phase === "result")
@@ -93,7 +101,8 @@ function act(id) {
   if (phase !== "go") return;
   let expected = rival ? ["left", "mid", "right"][pattern[idx]] : "draw";
   if (id !== expected) {
-    settle(false, "Wrong call");
+    const names = { left: "Left", mid: "Middle", right: "Right", draw: "Draw" };
+    settle(false, "Needed " + names[expected] + " · Got " + names[id]);
     return;
   }
   idx++;
@@ -104,7 +113,7 @@ function act(id) {
 }
 function settle(won, reason) {
   phase = "result";
-  until = 1;
+  until = reason.startsWith("Needed") ? 1.8 : 1;
   tilt = won ? 1 : -1;
   if (won) {
     wins++;
@@ -119,7 +128,7 @@ function settle(won, reason) {
     streak = 0;
     tone(126, 0.35, 42);
   }
-  say((won ? "Clean draw · " : "Lost heart · ") + reason, 1, won);
+  say((won ? "Clean draw · " : "Lost heart · ") + reason, until, won);
   refresh();
 }
 function step(dt) {
@@ -146,6 +155,7 @@ function step(dt) {
         false,
         "Boot <em>Hill</em>",
         gang[rival] + " held the street. " + tells[rival],
+        () => start(slow),
       );
     else if (wins < 2) round();
     else if (rival === 3)
@@ -155,6 +165,7 @@ function step(dt) {
         "Four bounties collected. Your fastest clean draw took " +
           Math.round(1000 * fast) +
           " ms.",
+        () => start(slow),
       );
     else
       screen(

@@ -32,7 +32,7 @@ const assert = require('node:assert/strict');
     });
     await page.goto(base);
     const click = async (sel) => (mobile ? page.locator(sel).tap() : page.locator(sel).click());
-    await click('a[href="games/game-one/"]');
+    await click('.game-card[href="games/game-one/"]');
     await page.waitForURL('**/games/game-one/');
     await page.waitForSelector('#launch');
     await page.evaluate(() => loaded.then(() => true));

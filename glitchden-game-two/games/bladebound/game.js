@@ -12,7 +12,9 @@ let hero,
   attackLock,
   flash,
   down;
+let lesson = false;
 function home() {
+  lesson = false;
   hero = null;
   foes = [];
   screen(
@@ -24,12 +26,17 @@ function home() {
       [
         "how",
         "Sword school",
-        () => screen("Sword school", "Timing", help, [["back", "Back", home]]),
+        () =>
+          screen("Sword school", "Timing", help, [
+            ["practice", "Parry practice", () => start(true)],
+            ["back", "Back", home],
+          ]),
       ],
     ],
   );
 }
-function start() {
+function start(practice = false) {
+  lesson = practice === true;
   hero = {
     x: 480,
     face: 1,
@@ -47,8 +54,31 @@ function start() {
     riposte: 0,
     quick: 0,
   };
+  foes = [];
   wave = combo = chain = flash = down = 0;
   fresh();
+  for (const btn of keys.children) {
+    btn.hidden = lesson && btn.id !== "parry";
+    btn.style.opacity = "";
+  }
+  if (lesson) {
+    foes = [
+      {
+        x: 610,
+        face: -1,
+        kind: 1,
+        hp: 3,
+        max: 3,
+        wind: 1.6,
+        delay: 1.6,
+        cut: 0,
+      },
+    ];
+    resume();
+    hud("Practice", "No damage", "K · Parry");
+    say("Parry as the gold bar empties", 1.2);
+    return;
+  }
   prepare();
 }
 function prepare() {
@@ -167,7 +197,28 @@ function hit(f, n, push) {
   sparks(f.x, 0.64 * H, "#ffd287");
   tone(230, 0.09, 54, "triangle");
 }
+function lessonResult(message) {
+  screen("Sword school", "Parry", message, [
+    ["again", "Practice again", () => start(true)],
+    ["fight", "Enter dojo", start],
+    ["home", "Title", home],
+  ]);
+}
 function act(id) {
+  if (lesson) {
+    if (id !== "parry") return;
+    const wind = foes[0].wind;
+    if (wind <= 0) lessonResult("Too late. Press just before the bar empties.");
+    else if (wind > 0.36)
+      lessonResult("Too early. Wait until the last quarter of the gold bar.");
+    else {
+      tone(820, 0.28, 1540);
+      lessonResult(
+        "Perfect parry. In battle, strike immediately for a riposte.",
+      );
+    }
+    return;
+  }
   let a = hero;
   if (a.dash > 0) return;
   let near = foes
@@ -176,7 +227,7 @@ function act(id) {
   if (id === "dash" && a.cd <= 0) {
     a.face = held.has("left") ? -1 : held.has("right") ? 1 : a.face;
     a.dash = 0.18;
-    a.inv = 0.31;
+    a.inv = Math.max(a.inv, 0.31);
     a.cd = Math.max(0.4, 1.12 - a.quick);
     a.guard = 0;
     tone(440, 0.15, 98);
@@ -184,7 +235,7 @@ function act(id) {
   if (id === "moon" && a.focus >= 3) {
     a.focus = 0;
     flash = 0.36;
-    a.inv = 0.6;
+    a.inv = Math.max(a.inv, 0.6);
     for (let f of foes) {
       hit(f, 6, 90);
       f.wind = 0;
@@ -214,6 +265,15 @@ function act(id) {
   }
 }
 function step(dt) {
+  if (lesson) {
+    const f = foes[0];
+    f.wind -= dt;
+    if (f.wind <= 0) {
+      f.cut = 0.26 + f.wind;
+      if (f.wind < -0.45) lessonResult("Too late. Parry just before impact.");
+    }
+    return;
+  }
   let a = hero;
   for (let k of ["guard", "inv", "cut", "cd", "dash", "rest", "riposte"])
     a[k] -= dt;

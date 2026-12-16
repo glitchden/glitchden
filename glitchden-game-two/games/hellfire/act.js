@@ -310,7 +310,7 @@ function equip(id) {
 
 function pause() {
   open(
-    title('Paused') +
+    '<div data-pause>' + title('Paused') + '</div>' +
       '<p>Tap a foe to pursue it or hold Attack for the closest target. Tap open ground to move. Shift or Evade dashes toward movement or facing. You are safe for 0.33s every 2.4s. Leave amber strikes and red eruptions before the rings fill. Loot goes straight into Gear.</p><p>WASD move · Space attack · E skill · Q potion · T talents · I gear</p>',
   );
 }
@@ -763,7 +763,7 @@ field.onpointerdown = (e) => {
 window.onkeydown = (e) => {
   const k = e.key.toLowerCase();
   if (panel.open) {
-    if (k === 'p' && s.items.length) panel.close();
+    if (!e.repeat && k === 'p' && panel.querySelector('[data-pause]')) panel.close();
     return;
   }
   if (k === ' ') e.preventDefault();

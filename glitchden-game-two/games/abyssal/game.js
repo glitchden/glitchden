@@ -379,6 +379,11 @@ function hit() {
   note("Suit hit • Dash or use sonar", 1.45);
   tone(180, 0.21, 36, "triangle");
 }
+function returnHint() {
+  return bag < 4
+    ? "Find " + (4 - bag) + (bag === 3 ? " more pearl" : " more pearls")
+    : "Return to the diving bell";
+}
 function collect(o) {
   o.taken = true;
   if (o.kind === "pearl") {
@@ -397,13 +402,15 @@ function collect(o) {
     note(
       remaining()
         ? "One more " + (level === 1 ? "lock" : "stabiliser")
-        : "Relic unlocked • Follow the marker",
+        : bag < 4
+          ? returnHint()
+          : "Relic unlocked • Follow the marker",
     );
   }
   if (o.kind === "relic") {
     artifact = true;
     alertTime = 2.5;
-    note("Hunter awake • Return to the bell", 3);
+    note("Hunter awake • " + returnHint(), 3);
     tone(110, 0.95, 35, "triangle");
     fish.push({ kind: "hunter", x: 420, y: depth - 60, stun: 0, phase: 0 });
   }
@@ -996,12 +1003,20 @@ function draw() {
             : "RELIC",
       true,
     );
-  if (vis > 0 || air < 24) {
-    const a = objects
-      .filter((o) => o.kind === "air" && !o.taken)
-      .sort((a, b) => dist(p, a) - dist(p, b))[0];
-    if (a) marker(a, "#79f5ff", "AIR");
-  }
+  // Estimate travel to the next objective and back to the bell with a turn buffer.
+  const pace = 170 + 20 * data.rank[1];
+  const reserve = goal ? (dist(p, goal) + dist(goal, dock)) / pace + 5 : 0;
+  const refill = objects
+    .filter(
+      (o) => o.kind === "air" && !o.taken && dist(p, o) < pace * (air - 1),
+    )
+    .sort((a, b) => dist(p, a) - dist(p, b))[0];
+  const divert =
+    refill &&
+    air < reserve &&
+    !(goal === dock && dist(p, dock) < pace * (air - 3));
+  if (divert) marker(refill, "#79f5ff", "AIR", true);
+  else if (refill && (vis > 0 || air < 24)) marker(refill, "#79f5ff", "AIR");
   ctx.restore();
   if (air < 20 || p.hurt > 1.5) {
     const shade = ctx.createRadialGradient(
@@ -1082,17 +1097,19 @@ function draw() {
   const message =
     noticeTime > 0
       ? notice
-      : air < 20
-        ? "Low air • Seek blue bubbles"
-        : artifact
-          ? "Return to the diving bell"
-          : flow
-            ? "Crosscurrent • Dash to break free"
-            : "";
+      : divert
+        ? "Low reserve • Follow AIR"
+        : air < 10 && !artifact
+          ? "Low air • " + (refill ? "Seek blue bubbles" : "Check your route")
+          : artifact
+            ? returnHint()
+            : flow
+              ? "Crosscurrent • Dash to break free"
+              : "";
   if ($("note").textContent !== message) $("note").textContent = message;
   for (const [id, name, cd] of [
     ["ping", "Sonar", sonar],
-    ["burst", "Dash", burst],
+    ["burst", "Dash −3s", burst],
   ]) {
     const el = $(id);
     el.disabled = cd > 0 || (id === "burst" && air <= 3);
