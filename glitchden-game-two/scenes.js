@@ -2,7 +2,7 @@
   const actors = {
     cosmic: [],
     hell: ['dragon'],
-    neon: ['racer'],
+    neon: [],
     wild: ['flight'],
     legends: ['stride'],
   };
@@ -351,68 +351,14 @@ function launch(c,t){const mod=x=>x-Math.floor(x);c.globalCompositeOperation="li
     }
     c.restore();
   }
-  // Coordinates measured on the side view normalized to 630 x 189.
-  // The parked coupe is part of the plate. Trace its hood in source coordinates
-  // so cars pass behind it as they enter and leave the harbor crossing.
-  const bridgeMask = new Path2D('M852 452 Q912 464 942 498 L954 525 H2172 V430 H852Z');
-  const traffic = [
-    // Width, speed, phase, direction, hue. Draw the farther lane first.
-    [42, 77, 110, 1, -62],
-    [42, 77, 390, 1, 22],
-    [42, 77, 710, 1, 0],
-    [53, 94, 120, -1, 0],
-    [53, 94, 482, -1, -86],
-    [53, 94, 675, -1, 95],
-  ];
-  function race(c, t, p, bg, car) {
+  function harbour(c,t,p,bg) {
+    if (!t) return;
     c.save();
-    c.scale(1500 / 2172, 500 / 724);
-    c.clip(bridgeMask);
-    c.scale(2172 / 1500, 724 / 500);
-    for (const [w, speed, start, direction, hue] of traffic) {
-      const k = w / 630;
-      const distance = t * speed + start;
-      const x = distance % 990;
-      const left = direction === 1 ? 585 + x : 1550 - x;
-      // Deck rises slightly toward the left. Follow its slope at both axles.
-      const slope = 5 / 1228;
-      const road = (direction === 1 ? 347 : 352) + (left - 650) * slope;
-      c.save();
-      c.translate(left, road);
-      c.rotate(Math.atan(slope));
-      c.scale(direction * k, k);
-      glow(c, 315, -3, 364, 22, '#05010c');
-      if (hue) c.filter = 'hue-rotate(' + hue + 'deg)';
-      c.drawImage(car, 0, -183, 630, 189);
-      c.filter = 'none';
-      glow(c, 586, -63, 132, 38, '#bcfaff');
-      glow(c, 51, -99, 104, 32, '#ff2456');
-      c.fillStyle = '#eeffff';
-      c.fillRect(553, -75, 42, 11);
-      c.fillStyle = '#ff4779';
-      c.fillRect(38, -111, 41, 12);
-      for (const hub of [132, 494]) {
-        glow(c, hub, 0, 75, 7, '#030310');
-        c.save();
-        c.translate(hub, -54);
-        c.rotate(distance / (54 * k));
-        c.beginPath();
-        c.arc(0, 0, 43, 0, 2 * Math.PI);
-        c.clip();
-        c.drawImage(car, -hub, -129, 630, 189);
-        c.strokeStyle = hue ? '#83fbff' : '#ff81ea';
-        c.lineWidth = 4;
-        c.beginPath();
-        c.arc(0, 0, 40, 0, 4.8);
-        c.stroke();
-        for (let i = 0; i < 5; i++) {
-          c.rotate((2 * Math.PI) / 5);
-          c.fillStyle = i ? '#c6cded99' : '#fff';
-          c.fillRect(10, -2, 25, 4);
-        }
-        c.restore();
-      }
-      c.restore();
+    c.clip(new Path2D('M680 304H1500V486L680 397Z'));
+    c.globalAlpha=.48;
+    for(let y=304;y<488;y+=2){
+      const dx=(Math.sin(y*.51+t*2)+Math.sin(y*.22-t*1.4))*(y-285)*.014;
+      c.drawImage(bg,0,y*bg.height/500,bg.width,2*bg.height/500,dx,y,1500,2);
     }
     c.restore();
   }
@@ -461,7 +407,7 @@ function launch(c,t){const mod=x=>x-Math.floor(x);c.globalCompositeOperation="li
       c.fill();
     }
   }
-  const painters = { cosmic: launch, hell: perched, neon: race, wild: jungle, legends: ronin };
+  const painters = { cosmic: launch, hell: perched, neon: harbour, wild: jungle, legends: ronin };
   // The escort atlas contains two separately lit vessels, with the engines at left.
   // Flight cycles are anchored on the eyes rather than the bounding box.
   // Frames have independent raised, forward, down and recovery feather poses.
