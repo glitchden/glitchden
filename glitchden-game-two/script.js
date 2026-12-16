@@ -69,7 +69,7 @@ const visible = new IntersectionObserver(
           const s = document.createElement('script');
           s.onload = () => resolve(window.denScenes);
           s.onerror = reject;
-          s.src = './scenes.js?v=18';
+          s.src = './scenes.js?v=19';
           document.head.append(s);
         });
         runtime.then((m) => m.mount(box, img)).catch(() => box.classList.add('static'));
