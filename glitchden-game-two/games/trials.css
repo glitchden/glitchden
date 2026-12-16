@@ -1,0 +1,197 @@
+main {
+  width: min(1200px, 100%, 172dvh);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+#stage,
+#overlay {
+  grid-area: 2/1;
+  inset: auto;
+  position: relative;
+  min-width: 0;
+  height: min(78dvh, 730px);
+}
+#overlay {
+  z-index: 2;
+  align-self: stretch;
+  justify-content: safe center;
+  background: linear-gradient(90deg, #070811f7, #090c1be6 30%, transparent 90%);
+  padding: 5%;
+}
+#overlay p {
+  max-width: 365px;
+  color: #fff;
+}
+#overlay:empty {
+  display: none;
+}
+#overlay button {
+  min-width: 180px;
+  margin: 3px 0;
+}
+.dust-and-lead h1,
+.bladebound h1 {
+  font-family: Georgia, serif;
+  font-style: normal;
+  letter-spacing: -0.045em;
+}
+.dust-and-lead {
+  background: #160f0b;
+}
+.bladebound {
+  background: #100911;
+}
+.sky-siege main {
+  width: min(100%, 64dvh);
+}
+.sky-siege #overlay {
+  background: linear-gradient(0deg, #040719fa, #03081bbb 61%, #0002);
+  justify-content: safe end;
+  padding: 7%;
+}
+.sky-siege h1 {
+  font-size: clamp(35px, 7dvh, 66px);
+}
+.sky-siege footer {
+  font-size: 10px;
+  text-align: center;
+}
+#keys,
+#bar,
+#cue {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+}
+#keys {
+  bottom: 2%;
+  gap: 6px;
+}
+#keys button {
+  pointer-events: auto;
+  touch-action: none;
+  min-height: 51px;
+  background: #080d1ceb;
+  border: 1px solid var(--a);
+  color: var(--a);
+  min-width: 54px;
+}
+#keys button.on {
+  color: #121524;
+  background: var(--a);
+}
+#bar {
+  top: 0;
+  background: linear-gradient(#020411eb, transparent);
+  padding: 15px 3% 38px;
+  justify-content: space-between;
+  font: bold clamp(12px, 1.25vw, 16px) monospace;
+  text-shadow: 0 2px 2px #000;
+}
+#bar b {
+  color: var(--a);
+}
+#cue {
+  top: 14%;
+  font: 900 clamp(17px, 3vw, 34px) Georgia;
+  text-shadow: 0 2px 6px #000;
+  white-space: pre-line;
+  text-align: center;
+}
+#cue:not(:empty) {
+  width: fit-content;
+  max-width: 98%;
+  margin: auto;
+  padding: 5px 14px;
+  background: #080915cc;
+  border-radius: 4px;
+}
+#cue.go {
+  color: #041421;
+  background: var(--a);
+  text-shadow: none;
+}
+#stage[inert] :is(#bar, #keys, #cue) {
+  display: none;
+}
+@media (max-width: 760px), (max-height: 550px) {
+  #stage,
+  #overlay {
+    height: calc(100dvh - 54px);
+  }
+  #keys {
+    gap: 4px;
+  }
+  #keys button {
+    font-size: 12px;
+    padding: 5px 8px;
+    min-width: 43px;
+  }
+  #bar {
+    padding-top: 8px;
+  }
+  #overlay {
+    padding: 4%;
+  }
+  .sky-siege main {
+    width: min(100%, 70dvh);
+  }
+}
+@media (orientation: portrait) {
+  #overlay {
+    background: linear-gradient(#02020b22, #060817e6 60%, #050613);
+    justify-content: safe end;
+    padding: 8% 5%;
+  }
+  #keys button {
+    min-height: 60px;
+    flex: 1;
+    max-width: 113px;
+  }
+  #cue {
+    top: 18%;
+  }
+}
+@media (max-height: 550px) {
+  .sky-siege main {
+    width: min(100%, 120dvh);
+  }
+  #overlay,
+  .sky-siege #overlay {
+    padding: 6px 3%;
+  }
+  #overlay button,
+  #overlay .prime {
+    min-height: 33px;
+    margin: 2px 0;
+  }
+  .sky-siege h1 {
+    font-size: 29px;
+  }
+  #keys button {
+    min-height: 38px;
+  }
+  #cue {
+    top: 11%;
+    font-size: 15px;
+  }
+}
+@media (orientation: portrait) {
+  #cue {
+    top: 12%;
+  }
+}
+.sky-siege #cue {
+  font: 800 clamp(15px, 2.7dvh, 22px) system-ui;
+}
+.dust-and-lead #cue {
+  font-size: clamp(16px, 3.3dvh, 30px);
+}
+#keys button[hidden] {
+  display: none;
+}
